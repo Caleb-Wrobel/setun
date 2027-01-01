@@ -77,7 +77,7 @@ lazy val web = (project in file("modules/web"))
       IO.delete(out)
       IO.copyDirectory(baseDirectory.value / "static", out)
       report.publicModules.foreach: m =>
-        IO.copyFile(jsDir / m.jsFileName, out / m.jsFileName)
+        IO.copyFile(jsDir / m.moduleFileName, out / m.moduleFileName)
       streams.value.log.info(s"site -> $out")
       out
     },
