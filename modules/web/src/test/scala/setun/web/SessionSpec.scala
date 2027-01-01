@@ -46,3 +46,11 @@ class SessionSpec extends munit.FunSuite:
   test("macro numbers match the encoder"):
     for n <- -13 to 13 do
       assertEquals(Show.mnemonic(Instruction.decode(Instruction.encodeMacro(n))), s"macro ${Show.signed(n)}")
+
+  test("changing a word mid-run gives a second result next to the first"):
+    val original = Session.start(Sample.arithmetic).toEnd()
+    val second = Iterator.iterate(original.reset)(_.forward).drop(2).next() // 5 and 7 are pushed
+    val branch = second.edit(Edit.SetStack(0, Word.fromLong(10))).toOption.get.toEnd()
+    assertEquals(branch.machine.operands.head.toLong, 45L) // (5 + 10) × 3
+    assertEquals(branch.select(0).toEnd().machine.operands.head.toLong, 36L)
+    assert(branch.select(0).canGoBack && branch.finished)

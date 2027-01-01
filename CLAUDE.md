@@ -35,6 +35,9 @@ names here.
   checkpoints every 256 entries, the states between recomputed. Changes
   from outside the machine (channel input) go through `edited`, or going
   back would lose them.
+- `setun.machine.Branches` — a tree of runs: each branch is a `History` that
+  shares its past states with its parent. `Branches.edit` applies an `Edit`
+  (the changes that can be made by hand) and starts the branch.
 - `setun.machine.asm` — the assembler DSL: `Asm.page(n) { push(const(5));
   op(BasicOp.SAddT); jump("label") }` → a bootable `Program`. Two-pass
   (labels fix up at finish), constant pool grows from the page tail.
@@ -45,7 +48,7 @@ names here.
 - `modules/web` — the browser page (Laminar, Scala.js only); HTML and CSS
   are in `modules/web/static`. No bundler: `web/site` copies the linker
   output next to them. Design for desktop first; a mobile version comes later.
-  `Session` (pure: sample + `History`) holds all run state; the panels only
+  `Session` (pure: sample + `Branches`) holds all run state; the panels only
   render it. Samples live in `Sample.scala` and name their own end address,
   because the machine has no halt instruction.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).

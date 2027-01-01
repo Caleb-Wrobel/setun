@@ -39,6 +39,10 @@ emulator in the browser. Pick a sample program and step it forward and
 back; the page shows the registers, the operand stack and memory, and marks
 what each step changed. The ← and → keys step, R resets, E runs to the end.
 
+At any step you can change a stack word, a register or a memory cell. The
+change starts a branch with its own future; the run it came from stays as it
+was, and you can switch between them.
+
 ```bash
 sbt web/site    # builds the finished page into target/site
 ```
