@@ -39,7 +39,7 @@ sbt web/site    # builds the finished page into target/site
 ```
 
 Open `target/site/index.html` directly; it needs no server. `sbt ~web/site`
-rebuilds on every change. To try it on a phone on the same network, run
+rebuilds on every change. To try it on another device on the same network, run
 `python3 -m http.server -d target/site` and open port 8000 on your
 computer's address.
 

@@ -37,7 +37,7 @@ names here.
   Write machine tests with it; don't hand-assemble trytes.
 - `modules/web` — the browser page (Laminar, Scala.js only); HTML and CSS
   are in `modules/web/static`. No bundler: `web/site` copies the linker
-  output next to them. It must fit a phone screen without sideways scrolling.
+  output next to them. Design for desktop first; a mobile version comes later.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).
 - `docs/setun-70/` — reference material on the Setun-70 architecture.
   Consult these before making architectural decisions about the emulator.
