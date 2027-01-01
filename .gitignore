@@ -14,8 +14,5 @@ project/project/
 .bloop/
 metals.sbt
 
-# python
-__pycache__/
-
 # local claude settings
 .claude/settings.local.json

@@ -48,22 +48,6 @@ names here.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).
 - `docs/setun-70/` — reference material on the Setun-70 architecture.
   Consult these before making architectural decisions about the emulator.
-- `tools/local-llm-mcp/` — MCP bridge to the on-prem Open WebUI instance.
-
-## Model delegation policy
-
-An on-prem LLM is available via the `local-llm` MCP server. To conserve
-Claude usage, delegate mundane subtasks to it with the `local_llm` tool:
-
-- dictionary/terminology lookups (ternary logic terms, Russian computing
-  history vocabulary)
-- summarizing or extracting facts from reference documents in `docs/`
-- boilerplate prose (docstring drafts, README sections to be reviewed)
-
-Do NOT delegate: code that will be committed, architectural decisions,
-anything requiring correctness (ternary arithmetic reasoning). Verify
-local-model output before relying on it. If the MCP server is unreachable
-(e.g. cloud session off the LAN), just do the task yourself.
 
 ## Conventions
 

@@ -11,5 +11,4 @@ Key facts to capture as documents arrive:
   the emulator must implement
 
 Claude: consult this directory before making emulator architecture
-decisions, and prefer delegating pure summarization of these documents to
-the `local_llm` MCP tool.
+decisions.
