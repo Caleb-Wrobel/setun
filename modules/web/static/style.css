@@ -49,6 +49,7 @@ code { font: 0.8125rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
 
 .pick { display: flex; align-items: center; gap: 0.5rem; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.reference { align-self: center; padding: 0.5rem; }
 
 button, select {
   min-height: 2.5rem;

@@ -33,6 +33,7 @@ object Controls:
         control("← Back", "←", _.canGoBack, _.back),
         control("Step →", "→", _.canGoForward, _.forward).amend(cls := "primary"),
         control("Run to end", "E", _.canGoForward, _.toEnd()),
+        reference,
       ),
       div(
         cls := "status",
@@ -76,3 +77,12 @@ object Controls:
       go.foreach: f =>
         e.preventDefault()
         session.update(f)
+
+  /** Opens in its own tab, because leaving the page would lose the run. */
+  private def reference: HtmlElement =
+    a(
+      cls := "reference",
+      href := "https://github.com/Caleb-Wrobel/setun/blob/main/docs/setun-70/instruction-set.md",
+      target := "_blank",
+      "Instruction set ↗",
+    )
