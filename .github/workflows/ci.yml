@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -30,11 +33,74 @@ jobs:
           node-version: 22
 
       # root aggregates both platforms; coverage is measured on the JVM
-      - name: Test on JVM and Scala.js, with coverage
-        run: sbt --batch -Dcoverage=true "testFull; coverageReport"
+      - name: Test on JVM and Scala.js, with coverage, and build the page
+        run: sbt --batch -Dcoverage=true "testFull; coverageReport; web/site"
+
+      - name: Keep the built page for the deploy job
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: target/site
+          if-no-files-found: error
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
           files: target/coverage-report/cobertura.xml
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  # Publishes the page built above: main goes to production, a pull request
+  # gets a preview link in a comment. Vercel only receives finished files.
+  # Skips itself when the Vercel secrets are missing (forks, or not set up yet).
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: deploy-${{ github.ref }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Check for the Vercel secrets
+        id: vercel
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Vercel secrets are not available, so nothing was deployed."
+          fi
+
+      # .vercel/output is Vercel's prebuilt format: static files plus a config
+      - name: Fetch the built page
+        if: steps.vercel.outputs.ready
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: .vercel/output/static
+
+      - name: Deploy to Vercel
+        if: steps.vercel.outputs.ready
+        id: deploy
+        shell: bash # turns on pipefail, so a failed deploy isn't hidden by tee
+        env:
+          TARGET: ${{ github.event_name == 'push' && '--prod' || '' }}
+        run: |
+          echo '{"version": 3}' > .vercel/output/config.json
+          npx --yes vercel@69 deploy --prebuilt --yes $TARGET | tee deploy.out
+          host=$(grep -oE '[a-z0-9-]+\.vercel\.app' deploy.out | head -n 1)
+          echo "url=https://$host" >> "$GITHUB_OUTPUT"
+          echo "Deployed to https://$host" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Put the preview link on the pull request
+        if: steps.deploy.outputs.url && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
+            --body "Preview of ${SHA::7}: $URL"

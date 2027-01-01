@@ -55,11 +55,39 @@ lazy val machine = (projectMatrix in file("modules/machine"))
   .jvmPlatform(scalaVersions = Seq(scala3), settings = coverageSettings)
   .jsPlatform(scalaVersions = Seq(scala3))
 
+// The browser page (Laminar), Scala.js only. `web/site` assembles the
+// finished static site — optimised JavaScript plus modules/web/static —
+// in target/site, which is exactly what gets published.
+val site = taskKey[File]("Build the static site into target/site")
+
+lazy val web = (project in file("modules/web"))
+  .enablePlugins(ScalaJSPlugin)
+  .dependsOn(machine.js(scala3))
+  .settings(commonSettings)
+  .settings(
+    name := "setun-web",
+    publish / skip := true,
+    libraryDependencies += "com.raquo" %% "laminar" % "17.2.1",
+    scalaJSUseMainModuleInitializer := true,
+    // uncached: writes outside the task's tracked outputs
+    site := Def.uncached {
+      val report = (Compile / fullLinkJS).value.data
+      val jsDir = (Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value
+      val out = (ThisBuild / baseDirectory).value / "target" / "site"
+      IO.delete(out)
+      IO.copyDirectory(baseDirectory.value / "static", out)
+      report.publicModules.foreach: m =>
+        IO.copyFile(jsDir / m.jsFileName, out / m.jsFileName)
+      streams.value.log.info(s"site -> $out")
+      out
+    },
+  )
+
 lazy val coverageReport =
   taskKey[Unit]("Aggregate -coverage-out data into a Cobertura XML report")
 
 lazy val root = (project in file("."))
-  .aggregate((core.projectRefs ++ machine.projectRefs)*)
+  .aggregate((core.projectRefs ++ machine.projectRefs :+ (web: ProjectReference))*)
   .settings(
     name := "setun",
     publish / skip := true,
