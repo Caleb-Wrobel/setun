@@ -19,6 +19,8 @@ organization.
   all tryte forms, pure `step` interpreter running B1–B27 + register specials
 - ✅ Ternary assembly DSL (`setun.machine.asm`): mnemonics, labels,
   deduplicated constant pool, assembles to bootable memory pages
+- ✅ The same as plain text (`TextAssembler`), with errors by line; the
+  syntax is in [`docs/assembly.md`](docs/assembly.md)
 - ✅ Macro-operations (system calls): page −13 dispatch, cb/cc linkage,
   CMC/RMC/LMC, mode enforcement
 - ✅ Drum paging (LQ/CF/LF) and I/O channels (CG/LU/LG): the full

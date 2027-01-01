@@ -42,6 +42,9 @@ names here.
   op(BasicOp.SAddT); jump("label") }` → a bootable `Program`. Two-pass
   (labels fix up at finish), constant pool grows from the page tail.
   Write machine tests with it; don't hand-assemble trytes.
+- `setun.machine.asm.TextAssembler` — the same from plain text, through
+  `LineParser` (one line → `Statement`) and then `AsmBuilder`. The syntax is
+  described in `docs/assembly.md`; keep the two in step.
 - `modules/web` — the browser page (Laminar, Scala.js only); HTML and CSS
   are in `modules/web/static`. No bundler: `web/site` copies the linker
   output next to them. Design for desktop first; a mobile version comes later.

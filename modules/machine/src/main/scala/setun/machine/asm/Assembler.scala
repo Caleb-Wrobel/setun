@@ -52,7 +52,7 @@ final class AsmBuilder private[asm] (val pageIndex: Int):
   private def place(addr: Int, t: Tryte): Unit =
     if addr < Memory.MinAddr || addr > Memory.MaxAddr then
       throw AssemblyError(s"address $addr outside the page")
-    if cells.contains(addr) then throw AssemblyError(s"cell $addr assembled twice")
+    if cells.contains(addr) then throw AssemblyError(s"address $addr is already filled")
     cells(addr) = t
 
   /** Emit one raw tryte at the next code address. */
