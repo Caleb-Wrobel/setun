@@ -50,7 +50,9 @@ names here.
   output next to them. Design for desktop first; a mobile version comes later.
   `Workspace` (pure: the texts being edited + a `Session`) is all of the
   page's state, and `Session` (pure: assembled program + `Branches`) all run
-  state; the panels only render them. `Role` is what memory is for (program,
+  state; the panels only render them. That includes playing: `Session.tick`
+  moves a run that plays, and `Timeline` only supplies the clock. Moves made
+  by hand go through `Session.moved`, which pauses. `Role` is what memory is for (program,
   data or stack): each role has one color, set at the top of `style.css` and
   used wherever the role shows up. `Drafts` keeps the texts in local
   storage. Samples are assembly text in `Sample.scala`; the machine has no halt

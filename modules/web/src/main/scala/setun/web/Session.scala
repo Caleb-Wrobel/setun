@@ -5,9 +5,15 @@ import setun.machine.*
 import setun.machine.asm.{SourceError, TextAssembler, TextProgram}
 
 /** An assembled program and its runs: the original one and any branches.
-  * `source` is the text it was assembled from.
+  * `source` is the text it was assembled from, and `playing` the way the run
+  * is moving by itself, if it is. Any move made by hand pauses it.
   */
-final case class Session(source: String, program: TextProgram, branches: Branches):
+final case class Session(
+    source: String,
+    program: TextProgram,
+    branches: Branches,
+    playing: Option[Direction] = None,
+):
   /** The run being looked at. */
   def history: History = branches.history
   def machine: MachineState = history.current
@@ -15,18 +21,25 @@ final case class Session(source: String, program: TextProgram, branches: Branche
   /** The line of `source` that holds the next instruction. */
   def line: Option[Int] = program.lineAt(machine.cPage, machine.cOffset)
   def canGoBack: Boolean = history.canGoBack
-  def canGoForward: Boolean = history.canGoForward && !finished
+  /** What was recorded can always be walked again, also where a change was
+    * made by hand after the program had finished.
+    */
+  def canGoForward: Boolean =
+    history.position < history.last || (history.canGoForward && !finished)
 
-  def forward: Session = if canGoForward then copy(branches = branches.forward) else this
-  def back: Session = copy(branches = branches.back)
-  def reset: Session = copy(branches = branches.goTo(0))
+  def forward: Session = if canGoForward then moved(branches.forward) else pause
+  def back: Session = moved(branches.back)
+  def reset: Session = goTo(0)
+
+  /** Go straight to a step that has already run, or to the nearest one. */
+  def goTo(step: Int): Session = moved(branches.goTo(math.min(step, history.last)))
 
   /** Go to another branch, which is still where it was left. */
-  def select(branch: Int): Session = copy(branches = branches.select(branch))
+  def select(branch: Int): Session = moved(branches.select(branch))
 
   /** Change the machine by hand, which starts a new branch. */
   def edit(change: Edit): Either[Fault, Session] =
-    branches.edit(change).map(b => copy(branches = b))
+    branches.edit(change).map(moved)
 
   /** Run until the program finishes, faults, or has taken `limit` more steps. */
   def toEnd(limit: Int = 100_000): Session =
@@ -36,6 +49,34 @@ final case class Session(source: String, program: TextProgram, branches: Branche
       s = s.forward
       left -= 1
     s
+
+  /** Playing forward from the end starts over, so only a run without any
+    * steps can't be played.
+    */
+  def canPlay(direction: Direction): Boolean = direction match
+    case Direction.Forward  => canGoForward || canGoBack
+    case Direction.Backward => canGoBack
+
+  /** Start playing, or pause if the run already plays this way. */
+  def toggle(direction: Direction): Session =
+    if playing.contains(direction) || !canPlay(direction) then pause
+    else
+      val start = if direction == Direction.Forward && !canGoForward then reset else this
+      start.copy(playing = Some(direction))
+
+  def pause: Session = copy(playing = None)
+
+  /** Play `steps` steps on, and pause where there is nothing further. */
+  def tick(steps: Int): Session = playing match
+    case None => this
+    case Some(direction) =>
+      val next = direction match
+        case Direction.Forward  => toEnd(limit = steps)
+        case Direction.Backward => goTo(history.position - steps)
+      val more = if direction == Direction.Forward then next.canGoForward else next.canGoBack
+      if more then next.copy(playing = playing) else next
+
+  private def moved(to: Branches): Session = copy(branches = to, playing = None)
 
   def changes: Changes = Changes(history.previous.getOrElse(machine), machine)
 
