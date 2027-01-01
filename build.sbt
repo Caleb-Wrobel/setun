@@ -2,7 +2,9 @@
 // future tritium balanced ternary engine, which owns the org.
 ThisBuild / organization := "io.tritium"
 ThisBuild / version      := "0.1.0-SNAPSHOT"
-ThisBuild / scalaVersion := "3.7.1"
+ThisBuild / scalaVersion := scala3
+
+lazy val scala3 = "3.7.1"
 
 // Coverage rides Scala 3's built-in instrumentation (sbt-scoverage has
 // no sbt 2 release yet): -Dcoverage=true instruments main sources, and
@@ -23,6 +25,11 @@ val coverageOn = sys.props.get("coverage").contains("true")
 val commonSettings = Seq(
   libraryDependencies += "org.scalameta" %% "munit" % "1.1.1" % Test,
   scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all"),
+)
+
+// JVM only: the coverage Invoker writes its measurements to local files,
+// and Scala.js tests run in Node, where Test / fork doesn't apply.
+val coverageSettings = Seq(
   Compile / compile / scalacOptions ++= (
     if coverageOn then Seq(s"-coverage-out:${(target.value / "coverage").getAbsolutePath}")
     else Nil
@@ -33,20 +40,26 @@ val commonSettings = Seq(
   Test / fork := coverageOn
 )
 
-lazy val core = (project in file("modules/core"))
+// Each module builds for the JVM (`core`, `machine`) and for Scala.js
+// (`coreJS`, `machineJS`) from the same sources.
+lazy val core = (projectMatrix in file("modules/core"))
   .settings(commonSettings)
   .settings(name := "setun-core")
+  .jvmPlatform(scalaVersions = Seq(scala3), settings = coverageSettings)
+  .jsPlatform(scalaVersions = Seq(scala3))
 
-lazy val machine = (project in file("modules/machine"))
+lazy val machine = (projectMatrix in file("modules/machine"))
   .dependsOn(core)
   .settings(commonSettings)
   .settings(name := "setun-machine")
+  .jvmPlatform(scalaVersions = Seq(scala3), settings = coverageSettings)
+  .jsPlatform(scalaVersions = Seq(scala3))
 
 lazy val coverageReport =
   taskKey[Unit]("Aggregate -coverage-out data into a Cobertura XML report")
 
 lazy val root = (project in file("."))
-  .aggregate(core, machine)
+  .aggregate((core.projectRefs ++ machine.projectRefs)*)
   .settings(
     name := "setun",
     publish / skip := true,
@@ -54,7 +67,7 @@ lazy val root = (project in file("."))
     // tracked task inputs, so the report must regenerate every run
     coverageReport := Def.uncached {
       import scoverage.reporter.{CoberturaXmlWriter, CoverageAggregator}
-      val dataDirs = Seq((core / target).value, (machine / target).value)
+      val dataDirs = Seq((core.jvm(scala3) / target).value, (machine.jvm(scala3) / target).value)
         .map(_ / "coverage")
         .filter(_.exists)
       if dataDirs.isEmpty then

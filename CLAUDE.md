@@ -10,8 +10,10 @@ names here.
 ## Build & test
 
 - `sbt compile` — build everything
-- `sbt test` — run all tests (munit)
+- `sbt test` — run all tests (munit), on the JVM and on Scala.js (needs Node)
 - `sbt "core/testOnly setun.core.*"` — core tests only
+- `core`/`machine` are the JVM projects, `coreJS`/`machineJS` the Scala.js
+  ones, built from the same sources: keep main code free of JVM-only APIs.
 
 ## Layout
 
@@ -56,3 +58,6 @@ local-model output before relying on it. If the MCP server is unreachable
 - Balanced ternary display convention: `-`, `0`, `+`, MSB first.
 - Tests: munit; prefer exhaustive/property-style checks over examples —
   tryte range is small enough to test exhaustively.
+- Commit messages don't need haiku in this repo (Caleb may still write some).
+- Bugs, features and docs live on GitHub (issues, PRs, wiki); the project's
+  Notion page is for private notes, so don't copy them into the repo.

@@ -1,3 +1,5 @@
+addSbtPlugin("org.scala-js" % "sbt-scalajs" % "1.23.0")
+
 // sbt-scoverage has no sbt 2 release yet, so coverage uses Scala 3's
 // built-in instrumentation (-coverage-out); this reporter library turns
 // the emitted data into a Cobertura XML report (see coverageReport in
