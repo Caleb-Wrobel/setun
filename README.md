@@ -30,6 +30,8 @@ organization.
 
 ## Web page
 
+Live at [setun.notthementalist.com](https://setun.notthementalist.com).
+
 `modules/web` is a [Laminar](https://laminar.dev) page that runs the
 emulator in the browser. So far it runs one small program and shows the
 result.
