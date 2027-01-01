@@ -25,8 +25,8 @@ object ProgramPanel:
   def apply(now: Signal[Session]): HtmlElement =
     sectionTag(
       cls := "program",
-      h2("In memory"),
-      children <-- now.map(s => Code.listings(s.program).map(listing(s.machine, _))),
+      h2("Instructions in memory"),
+      div(cls := "listings", children <-- now.map(s => Code.listings(s.program).map(listing(s.machine, _)))),
     )
 
   private def listing(m: MachineState, c: Code): HtmlElement =

@@ -3,57 +3,28 @@ package setun.web
 import com.raquo.laminar.api.L.*
 import setun.core.*
 import setun.machine.*
+import Parts.row
 
-/** The operand stack and the registers. */
-object StatePanel:
+/** The registers. Those that point at a page have that page's color. */
+object RegisterPanel:
   def apply(now: Signal[Session]): HtmlElement =
-    val view = now.map(s => (s.machine, s.changes))
     sectionTag(
-      cls := "state",
-      h2("Operand stack"),
-      child <-- view.map(stack),
+      cls := "state registers",
       h2("Registers"),
-      child <-- view.map(registers),
+      child <-- now.map(registers),
       child.maybe <-- now.map(s => output(s.machine)),
       detailsTag(
         summaryTag("Less used registers"),
-        child <-- view.map(moreRegisters),
+        child <-- now.map(s => moreRegisters(s.machine, s.changes)),
       ),
     )
 
-  private def row(
-      changed: Boolean,
-      name: String,
-      decimal: String,
-      ternary: HtmlElement,
-  ): HtmlElement =
-    tr(
-      cls("changed") := changed,
-      Parts.changeMark(changed),
-      th(Parts.scope := "row", name),
-      td(cls := "number", decimal),
-      td(ternary),
-    )
-
-  private def stack(m: MachineState, changes: Changes): HtmlElement =
-    val words = m.operands
-    if words.isEmpty then p(cls := "empty", "The stack is empty.")
-    else
-      val changed = changes.operands
-      table(
-        tbody(
-          words.zipWithIndex.map: (w, i) =>
-            val name = i match
-              case 0 => "T"
-              case 1 => "S"
-              case _ => (i + 1).toString
-            row(changed(i), name, Show.word(w), Parts.trits(w))
-        )
-      )
-
-  private def registers(m: MachineState, changes: Changes): HtmlElement =
+  private def registers(s: Session): HtmlElement =
+    val m = s.machine
+    val changes = s.changes
     def pageReg(i: Trit) =
       row(changes.in(_.h(i)), s"h[${Show.signed(i.value)}]", s"page ${Show.signed(m.h(i))}", page(m.h(i)))
+        .amend(Role.color(Role.ofPage(s, m.h(i))))
     table(
       tbody(
         row(changes.in(_.r), "R", Show.word(m.r), Parts.trits(m.r)),
@@ -65,14 +36,14 @@ object StatePanel:
           "next",
           s"page ${Show.signed(m.cPage)}, ${Show.signed(m.cOffset)}",
           span(page(m.cPage), " ", Parts.trits(Trits.fromLong(m.cOffset, 4))),
-        ),
+        ).amend(Role.color(Role.ofPage(s, m.cPage))),
         List(Trit.N, Trit.Z, Trit.P).map(pageReg),
         row(
           changes.in(x => (x.ph, x.pa)),
           "ph:pa",
           pointer(m.ph, m.pa),
           span(Parts.trits(m.ph), " ", Parts.trits(m.pa)),
-        ),
+        ).amend(Role.color(Some(Role.Stack))),
       )
     )
 

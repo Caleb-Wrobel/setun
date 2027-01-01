@@ -100,6 +100,7 @@ class TextAssemblerSpec extends munit.FunSuite:
     val p = assemble("; title\n\nstart:\n  push 5\n  jump start\norg 3\ndata 1, 2")
     assertEquals(p.first.lines, Map(-40 -> 4, -39 -> 5, -38 -> 5, 3 -> 7, 4 -> 7))
     assertEquals(p.first.instructions, Set(-40, -39, -38))
+    assertEquals(p.first.constants, Set(37, 38, 39, 40)) // 5, and the word that holds start
     assertEquals(p.lineAt(5, -38), Some(5))
     assertEquals(p.lineAt(6, -38), None)
 

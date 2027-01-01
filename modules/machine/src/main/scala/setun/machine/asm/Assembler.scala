@@ -133,6 +133,9 @@ final class AsmBuilder private[asm] (val pageIndex: Int):
     val (a, b, c) = w.trytes
     data(addr, Seq(a, b, c))
 
+  /** The addresses the constant pool fills. */
+  private[asm] def constants: Set[Int] = (poolNext + 1 to Memory.MaxAddr).toSet
+
   private[asm] def finish(): Program =
     for (addr, name) <- fixups do
       val target = labelAddrs.getOrElse(name, throw AssemblyError(s"undefined label '$name'"))
