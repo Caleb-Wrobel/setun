@@ -28,6 +28,24 @@ organization.
   the `ph:pa` pointer as on the hardware, so EXP and LP switch between
   real stacks — the machine's coroutine/context-switch mechanism works
 
+## Web page
+
+`modules/web` is a [Laminar](https://laminar.dev) page that runs the
+emulator in the browser. So far it runs one small program and shows the
+result.
+
+```bash
+sbt web/site    # builds the finished page into target/site
+```
+
+Open `target/site/index.html` directly; it needs no server. `sbt ~web/site`
+rebuilds on every change. To try it on a phone on the same network, run
+`python3 -m http.server -d target/site` and open port 8000 on your
+computer's address.
+
+CI publishes the same files to Vercel: `main` to production, and each pull
+request to its own preview link.
+
 ## Quick start
 
 ```bash

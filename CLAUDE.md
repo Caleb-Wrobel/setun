@@ -12,6 +12,8 @@ names here.
 - `sbt compile` — build everything
 - `sbt test` — run all tests (munit), on the JVM and on Scala.js (needs Node)
 - `sbt "core/testOnly setun.core.*"` — core tests only
+- `sbt web/site` — build the web page into `target/site` (open its
+  `index.html` directly; no server needed)
 - `core`/`machine` are the JVM projects, `coreJS`/`machineJS` the Scala.js
   ones, built from the same sources: keep main code free of JVM-only APIs.
 
@@ -33,6 +35,10 @@ names here.
   op(BasicOp.SAddT); jump("label") }` → a bootable `Program`. Two-pass
   (labels fix up at finish), constant pool grows from the page tail.
   Write machine tests with it; don't hand-assemble trytes.
+- `modules/web` — the browser page (Laminar, Scala.js only); HTML and CSS
+  are in `modules/web/static`. No bundler: `web/site` copies the linker
+  output next to them. It must fit a phone screen without sideways scrolling.
+  CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).
 - `docs/setun-70/` — reference material on the Setun-70 architecture.
   Consult these before making architectural decisions about the emulator.
 - `tools/local-llm-mcp/` — MCP bridge to the on-prem Open WebUI instance.
