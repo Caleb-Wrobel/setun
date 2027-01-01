@@ -26,3 +26,18 @@ object Parts:
   /** Marks a row as changed by the last step, in shape as well as colour. */
   def changeMark(changed: Boolean): HtmlElement =
     td(cls := "mark", if changed then span(aria.label := "changed", role := "img", "◆") else emptyNode)
+
+  /** One value of the machine: its name, in words or decimal, and in trits. */
+  def row(
+      changed: Boolean,
+      name: String,
+      decimal: String,
+      ternary: HtmlElement,
+  ): HtmlElement =
+    tr(
+      cls("changed") := changed,
+      changeMark(changed),
+      th(scope := "row", name),
+      td(cls := "number", decimal),
+      td(ternary),
+    )

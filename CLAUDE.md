@@ -50,7 +50,9 @@ names here.
   output next to them. Design for desktop first; a mobile version comes later.
   `Workspace` (pure: the texts being edited + a `Session`) is all of the
   page's state, and `Session` (pure: assembled program + `Branches`) all run
-  state; the panels only render them. `Drafts` keeps the texts in local
+  state; the panels only render them. `Role` is what memory is for (program,
+  data or stack): each role has one color, set at the top of `style.css` and
+  used wherever the role shows up. `Drafts` keeps the texts in local
   storage. Samples are assembly text in `Sample.scala`; the machine has no halt
   instruction, so `TextProgram.end` says where a program is finished.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).

@@ -21,9 +21,8 @@ object Main:
       Controls(workspace, session),
       div(
         cls := "panels",
-        div(Editor(workspace), ProgramPanel(now), BranchPanel(session)),
-        StatePanel(now),
-        MemoryPanel(now),
+        div(Editor(workspace), BranchPanel(session)),
+        MachinePanel(now),
       ),
       footerTag(a(href := "https://github.com/Caleb-Wrobel/setun", "Source on GitHub")),
     )

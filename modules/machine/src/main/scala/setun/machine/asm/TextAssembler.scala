@@ -7,8 +7,14 @@ import setun.machine.*
   *
   * @param lines        the source line that filled each address, constants excluded
   * @param instructions the addresses that hold instructions, not data
+  * @param constants    the addresses of the constants that instructions push
   */
-final case class SourcePage(program: Program, lines: Map[Int, Int], instructions: Set[Int])
+final case class SourcePage(
+    program: Program,
+    lines: Map[Int, Int],
+    instructions: Set[Int],
+    constants: Set[Int],
+)
 
 /** A program assembled from text. It starts on its first page, at the
   * first instruction there.
@@ -153,6 +159,7 @@ object TextAssembler:
         program.copy(entry = instructions.headOption.getOrElse(program.entry)),
         cells.map((addr, number, _) => addr -> number).toMap,
         instructions.toSet,
+        builder.constants,
       )
 
   private def emit(b: AsmBuilder, labels: Map[String, Int], statement: Statement): Unit =
