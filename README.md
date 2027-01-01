@@ -100,18 +100,6 @@ Devices are pure state: drums are page maps, channels are input queues
 and output logs — a driver (or test) fills and drains them between
 steps, so any `MachineState` snapshot is replayable.
 
-## AI-native setup
-
-This repo is configured for Claude Code (see `CLAUDE.md`), with an MCP
-bridge (`tools/local-llm-mcp/`) that lets Claude delegate mundane lookups
-to an on-prem Open WebUI instance. Set in your environment:
-
-```bash
-export OPENWEBUI_URL=http://<your-box>:3000
-export OPENWEBUI_API_KEY=<key from Open WebUI Settings → Account>
-export LOCAL_MODEL=<model id>   # optional; defaults to first available
-```
-
 ## Reference material
 
 Setun-70 documents live in `docs/setun-70/`.
