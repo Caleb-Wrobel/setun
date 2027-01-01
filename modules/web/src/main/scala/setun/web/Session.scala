@@ -3,16 +3,25 @@ package setun.web
 import setun.core.Tryte
 import setun.machine.*
 
-/** A loaded sample and how far it has run. */
-final case class Session(sample: Sample, history: History):
+/** A loaded sample and its runs: the original one and any branches. */
+final case class Session(sample: Sample, branches: Branches):
+  /** The run being looked at. */
+  def history: History = branches.history
   def machine: MachineState = history.current
   def finished: Boolean = sample.finished(machine)
   def canGoBack: Boolean = history.canGoBack
   def canGoForward: Boolean = history.canGoForward && !finished
 
-  def forward: Session = if canGoForward then copy(history = history.forward) else this
-  def back: Session = copy(history = history.back)
-  def reset: Session = copy(history = history.goTo(0))
+  def forward: Session = if canGoForward then copy(branches = branches.forward) else this
+  def back: Session = copy(branches = branches.back)
+  def reset: Session = copy(branches = branches.goTo(0))
+
+  /** Go to another branch, which is still where it was left. */
+  def select(branch: Int): Session = copy(branches = branches.select(branch))
+
+  /** Change the machine by hand, which starts a new branch. */
+  def edit(change: Edit): Either[Fault, Session] =
+    branches.edit(change).map(b => copy(branches = b))
 
   /** Run until the sample finishes, faults, or has taken `limit` more steps. */
   def toEnd(limit: Int = 100_000): Session =
@@ -26,7 +35,7 @@ final case class Session(sample: Sample, history: History):
   def changes: Changes = Changes(history.previous.getOrElse(machine), machine)
 
 object Session:
-  def start(sample: Sample): Session = Session(sample, History.start(sample.boot))
+  def start(sample: Sample): Session = Session(sample, Branches.start(sample.boot))
 
 /** What one step changed, for highlighting. */
 final case class Changes(before: MachineState, after: MachineState):

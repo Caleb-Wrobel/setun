@@ -110,6 +110,21 @@ object Show:
 
   private def number(op: SpecialOp): Int = op.mnemonic.last.asDigit
 
+  /** A change made by hand, such as `T = 10`. */
+  def edit(e: Edit): String = e match
+    case Edit.SetStack(0, w)           => s"T = ${word(w)}"
+    case Edit.SetStack(1, w)           => s"S = ${word(w)}"
+    case Edit.SetStack(depth, w)       => s"stack word ${depth + 1} = ${word(w)}"
+    case Edit.SetR(w)                  => s"R = ${word(w)}"
+    case Edit.SetY(w)                  => s"Y = ${word(w)}"
+    case Edit.SetE(t)                  => s"e = ${decimal(t.toInt)}"
+    case Edit.SetMemory(page, addr, t) =>
+      s"page ${signed(page)}, address ${signed(addr)} = ${decimal(t.toInt)}"
+    case Edit.AddInput(channel, n) => s"channel ${device(channel)} input = ${decimal(n)}"
+
+  /** The original run is branch 0. */
+  def branch(n: Int): String = if n == 0 then "Original run" else s"Branch $n"
+
   def fault(f: Fault): String = f match
     case Fault.StackUnderflow     => "The instruction needed more words than the stack holds."
     case Fault.StackOverflow      => "The stack is full: its page has no room for another word."
