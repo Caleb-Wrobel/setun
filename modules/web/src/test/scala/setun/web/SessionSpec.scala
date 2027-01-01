@@ -2,14 +2,12 @@ package setun.web
 
 import setun.core.*
 import setun.machine.*
-import setun.machine.asm.Asm
-import Asm.*
 
 class SessionSpec extends munit.FunSuite:
 
   test("a finished sample stops going forward, and every step can be taken back"):
     for s <- Sample.all do
-      val start = Session.start(s)
+      val start = s.session
       val done = start.toEnd()
       assertEquals(done.forward, done)
       assert(!done.canGoForward && done.canGoBack)
@@ -19,12 +17,15 @@ class SessionSpec extends munit.FunSuite:
       assertEquals(done.reset.machine, s.boot)
 
   test("a program that never ends stops at the limit"):
-    val forever = Asm.page(5) { label("loop"); jump("loop") }
-    val s = Sample("forever", "", forever.boot, Nil, (5, 40))
-    assertEquals(Session.start(s).toEnd(limit = 1000).history.position, 1000)
+    val forever = Session.load("loop: jump loop").toOption.get
+    assertEquals(forever.toEnd(limit = 1000).history.position, 1000)
+
+  test("the source line follows the run"):
+    val lines = Iterator.iterate(Sample.arithmetic.session)(_.forward).map(_.line).take(8).toList
+    assertEquals(lines, (2 to 8).map(Some(_)).toList :+ None)
 
   test("changes mark only what the last step touched"):
-    val s = Session.start(Sample.arithmetic)
+    val s = Sample.arithmetic.session
     assert(!s.changes.in(identity))
     val pushed = s.forward.forward
     assertEquals(pushed.changes.operands, Set(0)) // the 7, not the 5 below it
@@ -48,7 +49,7 @@ class SessionSpec extends munit.FunSuite:
       assertEquals(Show.mnemonic(Instruction.decode(Instruction.encodeMacro(n))), s"macro ${Show.signed(n)}")
 
   test("changing a word mid-run gives a second result next to the first"):
-    val original = Session.start(Sample.arithmetic).toEnd()
+    val original = Sample.arithmetic.session.toEnd()
     val second = Iterator.iterate(original.reset)(_.forward).drop(2).next() // 5 and 7 are pushed
     val branch = second.edit(Edit.SetStack(0, Word.fromLong(10))).toOption.get.toEnd()
     assertEquals(branch.machine.operands.head.toLong, 45L) // (5 + 10) × 3

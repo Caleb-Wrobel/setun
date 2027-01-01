@@ -4,9 +4,9 @@ import com.raquo.laminar.api.L.*
 import org.scalajs.dom
 import setun.machine.Instruction
 
-/** Choosing a sample and moving through its run. */
+/** Choosing a program and moving through its run. */
 object Controls:
-  def apply(session: Var[Session]): HtmlElement =
+  def apply(workspace: Var[Workspace], session: Var[Session]): HtmlElement =
     val now = session.signal
     def control(text: String, key: String, enabled: Session => Boolean, go: Session => Session) =
       button(
@@ -23,8 +23,11 @@ object Controls:
         cls := "pick",
         span("Program"),
         select(
-          Sample.all.zipWithIndex.map((s, i) => option(value := i.toString, s.name)),
-          onChange.mapToValue --> (v => session.set(Session.start(Sample.all(v.toInt)))),
+          Sample.all.map: s =>
+            val edited = workspace.signal.map(w => s != Sample.own && w.isEdited(s)).distinct
+            option(value := s.id, child.text <-- edited.map(if _ then s"${s.name} (edited)" else s.name)),
+          value <-- workspace.signal.map(_.sample.id),
+          onChange.mapToValue --> (id => workspace.update(_.choose(id))),
         ),
       ),
       div(
@@ -64,9 +67,10 @@ object Controls:
   /** Keys work anywhere except in lists and text fields, which use them themselves. */
   def onKey(e: dom.KeyboardEvent, session: Var[Session]): Unit =
     val typing = e.target match
-      case _: dom.HTMLSelectElement => true
-      case i: dom.HTMLInputElement  => i.`type` == "text"
-      case _                        => false
+      case _: dom.HTMLSelectElement   => true
+      case _: dom.HTMLTextAreaElement => true
+      case i: dom.HTMLInputElement    => i.`type` == "text"
+      case _                          => false
     if !typing && !e.ctrlKey && !e.metaKey && !e.altKey then
       val go: Option[Session => Session] = e.key match
         case "ArrowRight" => Some(_.forward)

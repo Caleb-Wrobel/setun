@@ -3,22 +3,37 @@ package setun.web
 import com.raquo.laminar.api.L.*
 import setun.core.Tryte
 import setun.machine.*
+import setun.machine.asm.{Program, TextProgram}
 
-/** The sample's instructions, with the next one marked. */
+/** A stretch of a page that holds instructions: `from` up to, not
+  * including, `until`.
+  */
+final case class Code(program: Program, from: Int, until: Int)
+
+object Code:
+  /** Every unbroken run of instructions, page by page. */
+  def listings(program: TextProgram): List[Code] =
+    for
+      page <- program.pages
+      addresses = page.instructions
+      from <- addresses.filterNot(a => addresses.contains(a - 1)).toList.sorted
+      until = Iterator.from(from).find(a => !addresses.contains(a)).get
+    yield Code(page.program, from, until)
+
+/** The assembled instructions as they sit in memory, with the next one marked. */
 object ProgramPanel:
   def apply(now: Signal[Session]): HtmlElement =
     sectionTag(
       cls := "program",
-      h2("Program"),
-      p(cls := "about", child.text <-- now.map(_.sample.about)),
-      children <-- now.map(s => s.sample.code.map(listing(s.machine, _))),
+      h2("In memory"),
+      children <-- now.map(s => Code.listings(s.program).map(listing(s.machine, _))),
     )
 
   private def listing(m: MachineState, c: Code): HtmlElement =
     val page = c.program.pageIndex
     val labels = c.program.labels.groupMap(_._2)(_._1)
     table(
-      caption(c.title),
+      caption(s"Page ${Show.signed(page)}"),
       tbody(
         (c.from to c.until).flatMap: addr =>
           val names = labels.getOrElse(addr, Nil).map: name =>

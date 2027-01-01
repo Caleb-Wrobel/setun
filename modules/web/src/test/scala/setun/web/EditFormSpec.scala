@@ -20,7 +20,7 @@ class EditFormSpec extends munit.FunSuite:
     assert(EditForm.read(cell.copy(address = "-41")).left.exists(_.startsWith("The address")))
 
   test("each target changes what it names"):
-    val s = Session.start(Sample.arithmetic).forward.forward
+    val s = Sample.arithmetic.session.forward.forward
     def after(target: Target) = EditForm.submit(s, fields(target, "9")).toOption.get.machine
     assertEquals(after(Target.T).operands.map(_.toLong), List(9L, 5L))
     assertEquals(after(Target.S).operands.map(_.toLong), List(7L, 9L))
@@ -30,6 +30,6 @@ class EditFormSpec extends munit.FunSuite:
     assertEquals(after(Target.Cell).memory.tryte(5, 0).map(_.toInt), Right(9))
 
   test("a change the machine can't take is explained"):
-    val s = Session.start(Sample.arithmetic)
+    val s = Sample.arithmetic.session
     assert(EditForm.submit(s, fields(Target.T, "1")).left.exists(_.contains("stack")))
     assert(EditForm.submit(s, fields(Target.Cell, "1").copy(page = "4")).left.exists(_.contains("ROM")))
