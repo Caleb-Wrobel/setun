@@ -1,0 +1,69 @@
+package setun.web
+
+import com.raquo.laminar.api.L.*
+import org.scalajs.dom
+import setun.machine.Instruction
+
+/** Choosing a sample and moving through its run. */
+object Controls:
+  def apply(session: Var[Session]): HtmlElement =
+    val now = session.signal
+    def control(text: String, key: String, enabled: Session => Boolean, go: Session => Session) =
+      button(
+        typ := "button",
+        text,
+        title := s"Keyboard: $key",
+        disabled <-- now.map(!enabled(_)),
+        onClick --> (_ => session.update(go)),
+      )
+    sectionTag(
+      cls := "controls",
+      aria.label := "Controls",
+      label(
+        cls := "pick",
+        span("Program"),
+        select(
+          Sample.all.zipWithIndex.map((s, i) => option(value := i.toString, s.name)),
+          onChange.mapToValue --> (v => session.set(Session.start(Sample.all(v.toInt)))),
+        ),
+      ),
+      div(
+        cls := "buttons",
+        control("Reset", "R", _.canGoBack, _.reset),
+        control("← Back", "←", _.canGoBack, _.back),
+        control("Step →", "→", _.canGoForward, _.forward).amend(cls := "primary"),
+        control("Run to end", "E", _.canGoForward, _.toEnd()),
+      ),
+      div(
+        cls := "status",
+        aria.live := "polite",
+        strong(child.text <-- now.map(s => s"Step ${s.history.position}")),
+        child <-- now.map(next),
+      ),
+    )
+
+  /** What happens next, or why nothing does. */
+  private def next(s: Session): HtmlElement =
+    val m = s.machine
+    m.fault match
+      case Some(f) => p(cls := "fault", b("Stopped. "), Show.fault(f))
+      case None if s.finished => p(b("Finished. "), "The program has reached its end.")
+      case None =>
+        m.memory.tryte(m.cPage, m.cOffset) match
+          case Left(f) => p(cls := "fault", Show.fault(f))
+          case Right(k) =>
+            val i = Instruction.decode(k)
+            p("Next: ", code(Show.mnemonic(i)), " ", Show.meaning(m, i))
+
+  /** Keys work anywhere except in the program list, which uses them itself. */
+  def onKey(e: dom.KeyboardEvent, session: Var[Session]): Unit =
+    if !e.target.isInstanceOf[dom.HTMLSelectElement] && !e.ctrlKey && !e.metaKey && !e.altKey then
+      val go: Option[Session => Session] = e.key match
+        case "ArrowRight" => Some(_.forward)
+        case "ArrowLeft"  => Some(_.back)
+        case "r" | "R"    => Some(_.reset)
+        case "e" | "E"    => Some(_.toEnd())
+        case _            => None
+      go.foreach: f =>
+        e.preventDefault()
+        session.update(f)

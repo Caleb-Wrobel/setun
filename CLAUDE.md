@@ -31,6 +31,10 @@ names here.
   driver fills and drains between steps). The operand stack is
   memory-backed behind `ph:pa` (page = ph + 9, word slots −13…+13);
   `MachineState.operands` is a derived view, `withStack` seeds it.
+- `setun.machine.History` — a run that steps both ways without limit:
+  checkpoints every 256 entries, the states between recomputed. Changes
+  from outside the machine (channel input) go through `edited`, or going
+  back would lose them.
 - `setun.machine.asm` — the assembler DSL: `Asm.page(n) { push(const(5));
   op(BasicOp.SAddT); jump("label") }` → a bootable `Program`. Two-pass
   (labels fix up at finish), constant pool grows from the page tail.
@@ -38,6 +42,9 @@ names here.
 - `modules/web` — the browser page (Laminar, Scala.js only); HTML and CSS
   are in `modules/web/static`. No bundler: `web/site` copies the linker
   output next to them. Design for desktop first; a mobile version comes later.
+  `Session` (pure: sample + `History`) holds all run state; the panels only
+  render it. Samples live in `Sample.scala` and name their own end address,
+  because the machine has no halt instruction.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).
 - `docs/setun-70/` — reference material on the Setun-70 architecture.
   Consult these before making architectural decisions about the emulator.

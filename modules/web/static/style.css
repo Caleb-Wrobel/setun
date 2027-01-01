@@ -3,8 +3,10 @@
   --ink: light-dark(#1d2421, #e4e9e5);
   --muted: light-dark(#59645f, #9aa6a0);
   --ground: light-dark(#f4f6f3, #141917);
+  --raised: light-dark(#fff, #1c2320);
   --line: light-dark(#cfd6d1, #323b37);
   --accent: light-dark(#a3341f, #f0846c);
+  --on-accent: light-dark(#fff, #1d0f0b);
 }
 
 * { box-sizing: border-box; }
@@ -13,34 +15,143 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font: 1rem/1.5 system-ui, sans-serif;
+  font: 0.9375rem/1.5 system-ui, sans-serif;
 }
 
-main {
-  max-width: 36rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+main { max-width: 88rem; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; }
+
+h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+h2 { margin: 1.5rem 0 0.5rem; font-size: 1rem; }
+section > h2:first-child { margin-top: 0; }
+p { margin: 0; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+header p, .about, .key, .empty { color: var(--muted); }
+
+code { font: 0.8125rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.zero { color: var(--muted); opacity: 0.6; }
+.word { white-space: nowrap; }
+
+/* -- controls ------------------------------------------------------------ */
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0 1.5rem;
+  padding: 0.75rem 0;
+  background: var(--ground);
+  border-block: 1px solid var(--line);
 }
 
-h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
-h1 + p { margin: 0.5rem 0 0; color: var(--muted); }
-h2 { margin: 2rem 0 0.5rem; font-size: 1rem; }
+.pick { display: flex; align-items: center; gap: 0.5rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
-code { font: 1rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
-
-.program { margin: 0; padding: 0; list-style: none; }
-.program li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--line);
+button, select {
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation; /* quick taps step, they don't zoom */
 }
+button:not(:disabled) { cursor: pointer; }
+button:not(:disabled):hover { border-color: var(--ink); }
+button:disabled { opacity: 0.45; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.result { padding-top: 0.5rem; border-top: 1px solid var(--line); }
-.result strong { display: block; font-size: 3rem; line-height: 1.1; color: var(--accent); }
+/* two lines are reserved, so the page below doesn't jump between steps */
+.status { display: flex; align-items: baseline; gap: 1rem; min-height: 3rem; }
+.status strong { flex: none; min-width: 4.5rem; font-variant-numeric: tabular-nums; }
+.status code { font-weight: 700; }
 .fault { color: var(--accent); }
 
-footer { margin-top: 3rem; }
+/* -- panels -------------------------------------------------------------- */
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(17rem, 1fr) minmax(24rem, auto) auto;
+  align-items: start;
+  gap: 2rem;
+}
+.panels > section { min-width: 0; }
+
+table { border-collapse: collapse; }
+caption { padding: 0.5rem 0; text-align: left; font-weight: 600; }
+th { font-weight: 600; text-align: left; }
+
+.program table, .state table { width: 100%; }
+.program td, .state td, .state th {
+  padding: 0.1875rem 0.75rem 0.1875rem 0;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+.mark { width: 1.25rem; color: var(--accent); font-size: 0.75rem; }
+.address, .number, .value { font-variant-numeric: tabular-nums; }
+.address { color: var(--muted); }
+.program .value { width: 100%; }
+.program .label td { border-top: 0; color: var(--muted); font-style: italic; }
+.program tr.next { background: var(--raised); font-weight: 600; }
+.state tr.changed { background: var(--raised); }
+.state tr.changed .number { font-weight: 600; }
+
+details { margin-top: 1.25rem; }
+summary { cursor: pointer; padding: 0.25rem 0; }
+
+/* -- memory -------------------------------------------------------------- */
+
+.pages { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.25rem; }
+.pages button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.pages small { min-height: 1.2em; color: var(--accent); }
+.pages .ram { border-width: 2px; border-color: var(--muted); }
+.pages .blank { border-style: dashed; background: none; color: var(--muted); }
+.pages [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.pages [aria-pressed="true"] small { color: inherit; }
+
+.options { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.75rem; }
+.options label { padding: 0.25rem 0; cursor: pointer; }
+
+.grid { overflow-x: auto; }
+.grid th { color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.grid thead th { text-align: center; }
+.grid tbody th { padding-right: 0.5rem; text-align: right; }
+.grid tbody td { min-width: 3.75rem; padding: 0.1875rem 0.375rem; border: 1px solid var(--line); text-align: center; }
+.free code, span.free { color: var(--muted); text-decoration: line-through; }
+.grid td.changed, span.changed { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 700; }
+.grid td.changed code { font-weight: 700; }
+.grid td.next, span.next { background: var(--ink); color: var(--ground); }
+.grid td.next .zero { color: inherit; }
+.key { max-width: 36rem; margin-top: 0.75rem; }
+.key span { padding: 0 0.25rem; }
+
+footer { margin-top: 2rem; }
 a { color: inherit; }
-footer a { display: inline-block; padding: 0.75rem 0; }
+
+@media (max-width: 82rem) {
+  .panels { grid-template-columns: minmax(17rem, 1fr) minmax(24rem, 1fr); }
+  .memory { grid-column: 1 / -1; }
+  .controls { grid-template-columns: auto 1fr; }
+  .status { grid-column: 1 / -1; min-height: 1.5rem; }
+}
+
+@media (max-width: 46rem) {
+  main { padding-inline: 1rem; }
+  .panels, .controls { grid-template-columns: minmax(0, 1fr); }
+  .program, .state { overflow-x: auto; }
+  .status { min-height: 3rem; }
+}

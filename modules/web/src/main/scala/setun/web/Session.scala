@@ -1,0 +1,54 @@
+package setun.web
+
+import setun.core.Tryte
+import setun.machine.*
+
+/** A loaded sample and how far it has run. */
+final case class Session(sample: Sample, history: History):
+  def machine: MachineState = history.current
+  def finished: Boolean = sample.finished(machine)
+  def canGoBack: Boolean = history.canGoBack
+  def canGoForward: Boolean = history.canGoForward && !finished
+
+  def forward: Session = if canGoForward then copy(history = history.forward) else this
+  def back: Session = copy(history = history.back)
+  def reset: Session = copy(history = history.goTo(0))
+
+  /** Run until the sample finishes, faults, or has taken `limit` more steps. */
+  def toEnd(limit: Int = 100_000): Session =
+    var s = this
+    var left = limit
+    while left > 0 && s.canGoForward do
+      s = s.forward
+      left -= 1
+    s
+
+  def changes: Changes = Changes(history.previous.getOrElse(machine), machine)
+
+object Session:
+  def start(sample: Sample): Session = Session(sample, History.start(sample.boot))
+
+/** What one step changed, for highlighting. */
+final case class Changes(before: MachineState, after: MachineState):
+  def in[A](part: MachineState => A): Boolean = part(before) != part(after)
+
+  /** In-page addresses on `page` whose contents changed. */
+  def cells(page: Int): Set[Int] =
+    val old = Changes.contents(before, page)
+    val now = Changes.contents(after, page)
+    if old eq now then Set.empty
+    else now.indices.filter(i => old(i) != now(i)).map(_ + Memory.MinAddr).toSet
+
+  def pages: Set[Int] = (-13 to 13).filter(cells(_).nonEmpty).toSet
+
+  /** Positions in `operands` that hold a new or different word. Counted
+    * from the bottom, so a push doesn't mark everything below it.
+    */
+  def operands: Set[Int] =
+    val old = before.operands.reverse
+    val now = after.operands.reverse
+    now.indices.filter(i => !old.lift(i).contains(now(i))).map(now.length - 1 - _).toSet
+
+object Changes:
+  def contents(m: MachineState, page: Int): Vector[Tryte] =
+    m.memory.pages.getOrElse(page, Memory.BlankPage)
