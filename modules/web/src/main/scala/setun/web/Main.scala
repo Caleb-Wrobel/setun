@@ -19,7 +19,7 @@ object Main:
       Controls(session),
       div(
         cls := "panels",
-        ProgramPanel(now),
+        div(ProgramPanel(now), BranchPanel(session)),
         StatePanel(now),
         MemoryPanel(now),
       ),

@@ -52,8 +52,9 @@ final class History private (
       h
 
   /** Record a change made from outside the machine, such as channel
-    * input, as the next entry. Anything recorded past `position` is
-    * dropped, since it followed from the unchanged state.
+    * input, as the next entry. The result leaves out anything recorded
+    * past `position`, since it followed from the unchanged state; `Branches`
+    * keeps this history next to the new one.
     */
   def edited(change: MachineState => MachineState): History =
     History(checkpoints.rangeTo(position), interval, position, position, current)

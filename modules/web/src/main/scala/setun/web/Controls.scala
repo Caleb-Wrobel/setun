@@ -39,8 +39,13 @@ object Controls:
         aria.live := "polite",
         strong(child.text <-- now.map(s => s"Step ${s.history.position}")),
         child <-- now.map(next),
+        child.maybe <-- now.map(madeBy),
       ),
     )
+
+  /** Says so when the current entry is a change made by hand, not a step. */
+  private def madeBy(s: Session): Option[HtmlElement] =
+    s.branches.editAt(s.history.position).map(e => p(cls := "edited", s"You set ${Show.edit(e)}."))
 
   /** What happens next, or why nothing does. */
   private def next(s: Session): HtmlElement =
@@ -55,9 +60,13 @@ object Controls:
             val i = Instruction.decode(k)
             p("Next: ", code(Show.mnemonic(i)), " ", Show.meaning(m, i))
 
-  /** Keys work anywhere except in the program list, which uses them itself. */
+  /** Keys work anywhere except in lists and text fields, which use them themselves. */
   def onKey(e: dom.KeyboardEvent, session: Var[Session]): Unit =
-    if !e.target.isInstanceOf[dom.HTMLSelectElement] && !e.ctrlKey && !e.metaKey && !e.altKey then
+    val typing = e.target match
+      case _: dom.HTMLSelectElement => true
+      case i: dom.HTMLInputElement  => i.`type` == "text"
+      case _                        => false
+    if !typing && !e.ctrlKey && !e.metaKey && !e.altKey then
       val go: Option[Session => Session] = e.key match
         case "ArrowRight" => Some(_.forward)
         case "ArrowLeft"  => Some(_.back)
