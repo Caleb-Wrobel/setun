@@ -2,13 +2,18 @@ package setun.web
 
 import setun.core.Tryte
 import setun.machine.*
+import setun.machine.asm.{SourceError, TextAssembler, TextProgram}
 
-/** A loaded sample and its runs: the original one and any branches. */
-final case class Session(sample: Sample, branches: Branches):
+/** An assembled program and its runs: the original one and any branches.
+  * `source` is the text it was assembled from.
+  */
+final case class Session(source: String, program: TextProgram, branches: Branches):
   /** The run being looked at. */
   def history: History = branches.history
   def machine: MachineState = history.current
-  def finished: Boolean = sample.finished(machine)
+  def finished: Boolean = machine.fault.isEmpty && (machine.cPage, machine.cOffset) == program.end
+  /** The line of `source` that holds the next instruction. */
+  def line: Option[Int] = program.lineAt(machine.cPage, machine.cOffset)
   def canGoBack: Boolean = history.canGoBack
   def canGoForward: Boolean = history.canGoForward && !finished
 
@@ -23,7 +28,7 @@ final case class Session(sample: Sample, branches: Branches):
   def edit(change: Edit): Either[Fault, Session] =
     branches.edit(change).map(b => copy(branches = b))
 
-  /** Run until the sample finishes, faults, or has taken `limit` more steps. */
+  /** Run until the program finishes, faults, or has taken `limit` more steps. */
   def toEnd(limit: Int = 100_000): Session =
     var s = this
     var left = limit
@@ -35,7 +40,8 @@ final case class Session(sample: Sample, branches: Branches):
   def changes: Changes = Changes(history.previous.getOrElse(machine), machine)
 
 object Session:
-  def start(sample: Sample): Session = Session(sample, Branches.start(sample.boot))
+  def load(source: String): Either[List[SourceError], Session] =
+    TextAssembler.assemble(source).map(p => Session(source, p, Branches.start(p.boot)))
 
 /** What one step changed, for highlighting. */
 final case class Changes(before: MachineState, after: MachineState):

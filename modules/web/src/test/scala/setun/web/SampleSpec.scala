@@ -5,7 +5,7 @@ import setun.machine.Machine
 
 class SampleSpec extends munit.FunSuite:
   private def end(s: Sample) =
-    val done = Session.start(s).toEnd()
+    val done = s.session.toEnd()
     assertEquals(done.machine.fault, None)
     assert(done.finished, s"${s.name} didn't reach its end")
     done
@@ -32,6 +32,8 @@ class SampleSpec extends munit.FunSuite:
       val steps = end(s).history.position
       for m <- Machine.trace(s.boot, steps - 1) do
         assert(
-          s.code.exists(c => c.program.pageIndex == m.cPage && c.from <= m.cOffset && m.cOffset < c.until),
+          Code.listings(s.session.program).exists: c =>
+            c.program.pageIndex == m.cPage && c.from <= m.cOffset && m.cOffset < c.until
+          ,
           s"${s.name} ran page ${m.cPage}, address ${m.cOffset}",
         )

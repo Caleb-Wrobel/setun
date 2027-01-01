@@ -48,9 +48,11 @@ names here.
 - `modules/web` — the browser page (Laminar, Scala.js only); HTML and CSS
   are in `modules/web/static`. No bundler: `web/site` copies the linker
   output next to them. Design for desktop first; a mobile version comes later.
-  `Session` (pure: sample + `Branches`) holds all run state; the panels only
-  render it. Samples live in `Sample.scala` and name their own end address,
-  because the machine has no halt instruction.
+  `Workspace` (pure: the texts being edited + a `Session`) is all of the
+  page's state, and `Session` (pure: assembled program + `Branches`) all run
+  state; the panels only render them. `Drafts` keeps the texts in local
+  storage. Samples are assembly text in `Sample.scala`; the machine has no halt
+  instruction, so `TextProgram.end` says where a program is finished.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).
 - `docs/setun-70/` — reference material on the Setun-70 architecture.
   Consult these before making architectural decisions about the emulator.

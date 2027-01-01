@@ -35,8 +35,8 @@ organization.
 Live at [setun.notthementalist.com](https://setun.notthementalist.com).
 
 `modules/web` is a [Laminar](https://laminar.dev) page that runs the
-emulator in the browser. Pick a sample program and step it forward and
-back; the page shows the registers, the operand stack and memory, and marks
+emulator in the browser. Pick a sample program, change it or write your own
+([syntax](docs/assembly.md)), and step it forward and back; the page shows the registers, the operand stack and memory, and marks
 what each step changed. The ← and → keys step, R resets, E runs to the end.
 
 At any step you can change a stack word, a register or a memory cell. The

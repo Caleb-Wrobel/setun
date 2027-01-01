@@ -1,109 +1,88 @@
 package setun.web
 
-import setun.core.{Trit, Tryte}
-import setun.machine.*
-import setun.machine.asm.{Asm, Program}
-import Asm.*
+import setun.machine.MachineState
 
-/** A stretch of a page that holds instructions: `from` up to, not
-  * including, `until`.
+/** A program the page offers as a starting point, written in the syntax of
+  * docs/assembly.md. `id` is the name its draft is saved under, so it must
+  * not change.
   */
-final case class Code(title: String, program: Program, from: Int, until: Int)
+final case class Sample(id: String, name: String, about: String, source: String):
+  /** The sample as it comes, without anyone's changes. */
+  def session: Session =
+    Session.load(source).fold(errors => sys.error(s"$name: ${errors.mkString(", ")}"), identity)
 
-/** A program the page can load. The machine has no halt instruction, so a
-  * sample names the address (page, offset) that means it has finished:
-  * the one just past its last instruction.
-  */
-final case class Sample(
-    name: String,
-    about: String,
-    boot: MachineState,
-    code: List[Code],
-    end: (Int, Int),
-):
-  def finished(m: MachineState): Boolean = m.fault.isEmpty && (m.cPage, m.cOffset) == end
+  def boot: MachineState = session.program.boot
 
 object Sample:
-  private val CodePage = 5
-  private val End = "end"
-
-  /** One page booted in system mode, running from its head to `end`. */
-  private def onePage(name: String, about: String, program: Program): Sample =
-    val end = program.labels(End)
-    Sample(
-      name,
-      about,
-      program.boot,
-      List(Code(s"Page ${Show.signed(program.pageIndex)}", program, program.entry, end)),
-      (program.pageIndex, end),
-    )
-
-  val arithmetic: Sample = onePage(
+  val arithmetic: Sample = Sample(
+    "arithmetic",
     "Arithmetic: (5 + 7) × 3",
     "Adds, multiplies, then shifts the product into place. It ends with 36 on top of the stack.",
-    Asm.page(CodePage):
-      push(const(5))
-      push(const(7))
-      op(BasicOp.SAddT)
-      push(const(3))
-      op(BasicOp.LMulT)      // S:Y := 3 × 12 × 3²
-      push(constSenior(16))
-      op(BasicOp.LST)        // S:Y <<= 16 brings the product into S
-      label(End),
+    """; (5 + 7) × 3
+      |  push 5
+      |  push 7
+      |  S+T
+      |  push 3
+      |  L*T       ; S:Y = 3 × 12 × 3²
+      |  push t=16
+      |  LST       ; brings the product into S
+      |""".stripMargin,
   )
 
-  val loop: Sample =
-    val counterAt = 0
-    val totalAt = 1
-    def variable(addr: Int): Tryte = Asm.ref(1, Trit.Z, addr)
-    onePage(
-      "Loop: 5 + 4 + 3 + 2 + 1",
-      "Counts down from 5 at address 0 and keeps the total at address +1, both in page +5. " +
-        "It ends with 15 on top of the stack.",
-      Asm.page(CodePage):
-        def store(addr: Int) =
-          push(constSenior(variable(addr).toInt))
-          op(BasicOp.WSetS)
-        data(counterAt, Seq(Tryte.fromInt(5)))
-        data(totalAt, Seq(Tryte.Zero))
-        raw(variable(counterAt))
-        label("loop")             // the counter is in T here
-        raw(variable(totalAt))
-        op(BasicOp.SAddT)
-        store(totalAt)
-        op(BasicOp.YClr)          // only for its ↓: drops the total
-        raw(variable(counterAt))
-        push(const(1))
-        op(BasicOp.SSubT)
-        store(counterAt)
-        jumpIfPos("loop")         // leaves the counter in T
-        op(BasicOp.YClr)
-        raw(variable(totalAt))
-        label(End),
-    )
+  val loop: Sample = Sample(
+    "loop",
+    "Loop: 5 + 4 + 3 + 2 + 1",
+    "Counts down from 5 and keeps a total, both stored in memory. It ends with 15 on top of the stack.",
+    """; 5 + 4 + 3 + 2 + 1
+      |  push [counter]
+      |loop:       ; counter is in T here
+      |  push [total]
+      |  S+T
+      |  push ref [total]
+      |  W=S       ; store the new total
+      |  YFT       ; drop the total
+      |  push [counter]
+      |  push 1
+      |  S-T
+      |  push ref [counter]
+      |  W=S
+      |  jump loop if positive
+      |  YFT
+      |  push [total]
+      |
+      |org 0
+      |counter: data 5
+      |total:   data 0
+      |""".stripMargin,
+  )
 
-  val systemCall: Sample =
-    val handlerAt = -13
-    val system = Asm.page(-13):
-      data(-27, Seq(Tryte.fromInt(7))) // dispatch parameter for macro 0
-      org(handlerAt)                   // the common handler entry
-      op(SpecialOp.LG2)                // write the parameter to channel 2
-      op(SpecialOp.RMC)                // return to user code
-      label(End)
-    val user = Asm.page(CodePage):
-      macroOp(0)
-      label(End)
-    Sample(
-      "System call",
-      "A user program calls the system page, which writes the call's parameter, 7, to output channel 2 and returns.",
-      MachineState
-        .initial(Memory(Map(-13 -> system.page, CodePage -> user.page)))
-        .copy(c1 = Trit.N, cPage = CodePage),
-      List(
-        Code("Page +5, user program", user, user.entry, user.labels(End)),
-        Code("Page −13, system call handler", system, handlerAt, system.labels(End)),
-      ),
-      (CodePage, user.labels(End)),
-    )
+  val systemCall: Sample = Sample(
+    "system-call",
+    "System call",
+    "A user program calls the system page, which writes the call's parameter, 7, to output channel 2 and returns.",
+    """mode user
+      |
+      |page 5      ; the user program
+      |  macro 0
+      |
+      |page -13    ; the system page
+      |org -27
+      |  data 7    ; macro 0's parameter
+      |org -13     ; all calls start here
+      |  LG2       ; write to channel 2
+      |  RMC       ; return
+      |""".stripMargin,
+  )
 
-  val all: List[Sample] = List(arithmetic, loop, systemCall)
+  val own: Sample = Sample(
+    "own",
+    "Your own program",
+    "A place to write a program of your own. It is saved in this browser.",
+    """; Write your program here.
+      |  push 1
+      |  push 2
+      |  S+T
+      |""".stripMargin,
+  )
+
+  val all: List[Sample] = List(arithmetic, loop, systemCall, own)
