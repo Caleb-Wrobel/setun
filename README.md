@@ -33,8 +33,9 @@ organization.
 Live at [setun.notthementalist.com](https://setun.notthementalist.com).
 
 `modules/web` is a [Laminar](https://laminar.dev) page that runs the
-emulator in the browser. So far it runs one small program and shows the
-result.
+emulator in the browser. Pick a sample program and step it forward and
+back; the page shows the registers, the operand stack and memory, and marks
+what each step changed. The ← and → keys step, R resets, E runs to the end.
 
 ```bash
 sbt web/site    # builds the finished page into target/site
