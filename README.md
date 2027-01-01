@@ -31,7 +31,7 @@ organization.
 ## Quick start
 
 ```bash
-sbt test
+sbt test   # JVM and Scala.js; the latter needs Node
 ```
 
 ```scala

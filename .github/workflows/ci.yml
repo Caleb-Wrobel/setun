@@ -24,7 +24,13 @@ jobs:
           # coverage runs need a cold build cache
           disk-cache: false
 
-      - name: Test with coverage
+      # Scala.js tests run in Node
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # root aggregates both platforms; coverage is measured on the JVM
+      - name: Test on JVM and Scala.js, with coverage
         run: sbt --batch -Dcoverage=true "testFull; coverageReport"
 
       - name: Upload coverage to Codecov
