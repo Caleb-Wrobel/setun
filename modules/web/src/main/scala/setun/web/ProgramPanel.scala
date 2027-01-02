@@ -22,12 +22,10 @@ object Code:
 
 /** The assembled instructions as they sit in memory, with the next one marked. */
 object ProgramPanel:
-  def apply(now: Signal[Session]): HtmlElement =
-    sectionTag(
-      cls := "program",
-      h2("Instructions in memory"),
+  def apply(now: Signal[Session], settings: Var[Settings]): HtmlElement =
+    Fold(Panel.Listing, settings, "Instructions in memory")(
       div(cls := "listings", children <-- now.map(s => Code.listings(s.program).map(listing(s.machine, _)))),
-    )
+    ).amend(cls := "program")
 
   private def listing(m: MachineState, c: Code): HtmlElement =
     val page = c.program.pageIndex

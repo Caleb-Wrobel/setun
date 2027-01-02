@@ -6,6 +6,10 @@
     <meta name="color-scheme" content="light dark">
     <title>Setun-70</title>
     <link rel="icon" href="data:,">
+    <!-- before the page is drawn, or a chosen night mode would flash white; see Settings.scala -->
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("setun.theme") || "device" } catch {}
+    </script>
     <link rel="stylesheet" href="style.css">
   </head>
   <body>

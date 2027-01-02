@@ -25,11 +25,9 @@ object MemoryPanel:
   private val columns = -4 to 4
   private val rows = -4 to 4
 
-  def map(view: MemoryView): HtmlElement =
+  def map(view: MemoryView, settings: Var[Settings]): HtmlElement =
     import view.{decimal, pinned}
-    sectionTag(
-      cls := "memory",
-      h2("Memory"),
+    Fold(Panel.Memory, settings, "Memory")(
       div(cls := "pages", (-13 to 13).map(pageButton(_, view))),
       div(
         cls := "options",
@@ -49,19 +47,17 @@ object MemoryPanel:
           " Decimal",
         ),
       ),
-    )
+    ).amend(cls := "memory")
 
-  def pages(view: MemoryView): HtmlElement =
-    sectionTag(
-      cls := "memory open",
-      aria.label := "Open pages",
+  def pages(view: MemoryView, settings: Var[Settings]): HtmlElement =
+    Fold(Panel.Pages, settings, "Open pages")(
       div(
         cls := "grids",
         children <-- view.now.combineWith(view.open, view.decimal.signal).map: (s, open, decimal) =>
           open.map(grid(s, _, decimal)),
       ),
       key,
-    )
+    ).amend(cls := "memory open")
 
   private def kind(page: Int): String = if Memory.isRam(page) then "RAM" else "ROM"
 

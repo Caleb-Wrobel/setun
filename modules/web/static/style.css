@@ -21,6 +21,9 @@
   --wrong: light-dark(#a3341f, #f5917a);  /* faults and mistakes */
 }
 
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="night"] { color-scheme: dark; }
+
 * { box-sizing: border-box; }
 
 body {
@@ -37,6 +40,12 @@ h2 { margin: 1.5rem 0 0.5rem; font-size: 1rem; }
 section > h2:first-child { margin-top: 0; }
 p { margin: 0; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.themes { display: flex; margin-left: auto; }
+.themes button { border-radius: 0; margin-left: -1px; }
+.themes button:first-child { border-radius: 4px 0 0 4px; }
+.themes button:last-child { border-radius: 0 4px 4px 0; }
+.themes [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.themes button:focus-visible { position: relative; } /* above its neighbors */
 header p, .about, .key, .empty { color: var(--muted); }
 
 code { font: 0.8125rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
@@ -63,7 +72,6 @@ code { font: 0.8125rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
 
 .pick { display: flex; align-items: center; gap: 0.5rem; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.reference { align-self: center; padding: 0.5rem; }
 
 button, select {
   min-height: 2.5rem;
@@ -95,6 +103,45 @@ button.primary { background: var(--program); border-color: var(--program); color
 .status code { font-weight: 700; }
 .fault { color: var(--wrong); }
 .edited { margin-left: auto; color: var(--muted); }
+
+/* the card hangs from the controls, so it stays in place while the page scrolls */
+.card {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: min(36rem, 100%);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--raised);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+}
+.card-head { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-bottom: 1px solid var(--line); }
+.card-head h2 { margin: 0; }
+.card-head a { margin-left: auto; }
+.card-body { max-height: max(12rem, min(70vh, 100vh - 20rem)); overflow: auto; overscroll-behavior: contain; padding: 0.75rem 1rem 1rem; }
+.card h3 { margin: 1.25rem 0 0.25rem; font-size: 0.9375rem; }
+.card table { width: 100%; }
+.card td, .card th { padding: 0.25rem 0.75rem 0.25rem 0; border-top: 1px solid var(--line); vertical-align: baseline; }
+.card th { white-space: nowrap; }
+.card .mark { padding-right: 0; color: var(--program); }
+.card td:last-child { width: 100%; }
+.card tr.next { background: var(--program-tint); }
+
+/* -- sections that close -------------------------------------------------- */
+
+.fold { min-height: 0; padding: 0.125rem 0.25rem 0.125rem 0; border: 0; background: none; font-weight: 600; text-align: left; }
+.fold:hover { text-decoration: underline; }
+.arrow { display: inline-block; width: 1.25rem; color: var(--muted); }
+.attention { margin-left: 0.5rem; padding: 0.125rem 0.5rem; border-radius: 4px; background: var(--change); color: var(--ground); font-size: 0.8125rem; }
+.closed > h2 { margin-bottom: 0; }
+
+/* the others take the room: each column shrinks to its headings */
+.machine:has(> .registers.closed) { grid-template-columns: minmax(0, 1fr) auto; }
+.machine:has(> div > .memory.closed + .stack.closed) { grid-template-columns: auto minmax(0, 1fr); }
+.machine:has(> div > .memory.closed + .stack.closed):has(> .registers.closed) { grid-template-columns: auto 1fr; }
+.panels:has(> div > .editor.closed + .branches.closed) { grid-template-columns: minmax(0, 1fr); }
+.panels > div:has(> .editor.closed + .branches.closed) { display: flex; gap: 2rem; }
+.panels > div > .closed { margin-block: 0; }
 
 /* -- panels -------------------------------------------------------------- */
 
@@ -137,7 +184,8 @@ th { font-weight: 600; text-align: left; }
 .state tr.changed .number { font-weight: 600; }
 
 /* room for three words, so most steps don't move the pages below */
-.stack { min-height: 7.75rem; margin-top: 1.5rem; }
+.stack { margin-top: 1.5rem; }
+.stack:not(.closed) { min-height: 7.75rem; }
 .stack table { border-top: 3px solid var(--stack); }
 .stack tr, .stack tr.changed { background: var(--stack-tint); }
 .stack td, .stack th { border-color: color-mix(in srgb, var(--stack) 30%, transparent); }

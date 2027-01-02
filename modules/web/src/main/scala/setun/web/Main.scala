@@ -9,20 +9,23 @@ object Main:
 
   def page(): HtmlElement =
     val workspace = Var(Drafts.load())
+    val settings = Var(Settings.load())
     val session = workspace.zoomLazy(_.session)((w, s) => w.copy(session = s))
     mainTag(
       windowEvents(_.onKeyDown) --> (e => Controls.onKey(e, session)),
       // only when a text changes: a run that plays changes the workspace many times a second
       workspace.signal.distinctBy(w => (w.sample, w.drafts)).changes --> Drafts.save,
+      settings.signal.changes --> Settings.save,
       headerTag(
         h1("Setun-70"),
         p("A balanced ternary computer from 1970, emulated in your browser."),
+        ThemeSwitch(settings),
       ),
       Controls(workspace, session),
       div(
         cls := "panels",
-        div(Editor(workspace), BranchPanel(session)),
-        MachinePanel(session),
+        div(Editor(workspace, settings), BranchPanel(session, settings)),
+        MachinePanel(session, settings),
       ),
       footerTag(a(href := "https://github.com/Caleb-Wrobel/setun", "Source on GitHub")),
     )

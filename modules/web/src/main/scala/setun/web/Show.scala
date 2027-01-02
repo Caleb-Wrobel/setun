@@ -56,10 +56,10 @@ object Show:
       s"Push $size from page ${signed(m.h(reg))}, address ${signed(address(a))}$value."
     case Instruction.MacroCall(ka) =>
       s"Call the system page with the parameter at page −13, address ${signed(address(ka))}."
-    case Instruction.Basic(op)   => basic(op)
-    case Instruction.Special(op) => special(op)
+    case Instruction.Basic(op)   => meaning(op)
+    case Instruction.Special(op) => meaning(op)
 
-  private def basic(op: BasicOp): String =
+  def meaning(op: BasicOp): String =
     import BasicOp.*
     op match
       case LST   => "Shift the pair S:Y by t digits, left if t is positive. Drop T."
@@ -90,7 +90,7 @@ object Show:
       case LMulT => "Copy S into R, then set the pair S:Y to T × R × 3². Drop T."
       case LHT   => "Add T × R × 3² to the pair S:Y. Drop T."
 
-  private def special(op: SpecialOp): String =
+  def meaning(op: SpecialOp): String =
     import SpecialOp.*
     op match
       case CG1 | CG2 | CG3 => s"Push a value read from channel ${number(op)}."

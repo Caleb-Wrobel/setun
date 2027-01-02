@@ -59,7 +59,10 @@ names here.
   by hand go through `Session.moved`, which pauses. `Role` is what memory is for (program,
   data or stack): each role has one color, set at the top of `style.css` and
   used wherever the role shows up. `Drafts` keeps the texts in local
-  storage. Samples are assembly text in `Sample.scala`; the machine has no halt
+  storage. `Settings` (colors, closed sections) is how the page looks, kept
+  apart from `Workspace`. A new section goes in a `Fold` with its own `Panel`.
+  Colors are `light-dark()` pairs, so check both. `Reference`, the instruction
+  card, takes its words from `Show.meaning`. Samples are assembly text in `Sample.scala`; the machine has no halt
   instruction, so `TextProgram.end` says where a program is finished.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).
 - `docs/setun-70/` — reference material on the Setun-70 architecture.

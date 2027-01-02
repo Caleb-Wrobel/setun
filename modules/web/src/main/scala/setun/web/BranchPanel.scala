@@ -7,11 +7,9 @@ import setun.machine.*
   * the form that starts a new one.
   */
 object BranchPanel:
-  def apply(session: Var[Session]): HtmlElement =
+  def apply(session: Var[Session], settings: Var[Settings]): HtmlElement =
     val branches = session.signal.map(_.branches)
-    sectionTag(
-      cls := "branches",
-      h2("Branches"),
+    Fold(Panel.Branches, settings, "Branches")(
       ol(
         // splitting by index keeps each button, and the keyboard focus on it
         children <-- branches.map(_.all).splitByIndex: (n, _, branch) =>
@@ -28,7 +26,7 @@ object BranchPanel:
           )
       ),
       EditForm(session),
-    )
+    ).amend(cls := "branches")
 
   /** Where a branch split off, and what was changed there. */
   private def origin(b: Branch): Option[HtmlElement] =

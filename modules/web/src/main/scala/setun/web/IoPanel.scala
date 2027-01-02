@@ -34,17 +34,16 @@ object IoPanel:
   /** A word carries its symbol in t, which is also where `CG` puts one. */
   private def symbol(w: Word): Tryte = w.trytes._1
 
-  def apply(session: Var[Session]): HtmlElement =
-    sectionTag(
-      cls := "io",
-      h2("Input and output"),
+  def apply(session: Var[Session], settings: Var[Settings]): HtmlElement =
+    val waiting = session.signal.map(_.waitingFor.map(i => s"Channel ${Show.device(i)} is waiting for input"))
+    Fold(Panel.Io, settings, "Input and output", attention = waiting)(
       p(
         cls := "about",
         "Type input before the program reads it, or while it waits. It is part of the run, so going back and replaying ",
         "repeat it. Input sent at an earlier step starts a branch.",
       ),
       div(cls := "channels", List(Trit.N, Trit.Z, Trit.P).map(channel(session, _))),
-    )
+    ).amend(cls := "io")
 
   private def channel(session: Var[Session], i: Trit): HtmlElement =
     val now = session.signal

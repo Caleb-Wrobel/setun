@@ -46,6 +46,10 @@ waits until you type some. Input is part of the run, so it is replayed with it.
 The run also plays by itself, forward (P) or backward (B), at 1 to 1000 steps
 a second, and the timeline goes straight to any step that has already run.
 
+The instruction set opens as a card beside the program (I, and Esc to close it).
+Sections close by their headings, and the colors can be light, night or the
+device's own; the page remembers both.
+
 At any step you can change a stack word, a register or a memory cell. The
 change starts a branch with its own future; the run it came from stays as it
 was, and you can switch between them.
