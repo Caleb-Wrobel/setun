@@ -37,7 +37,11 @@ names here.
   back would lose them.
 - `setun.machine.Branches` — a tree of runs: each branch is a `History` that
   shares its past states with its parent. `Branches.edit` applies an `Edit`
-  (the changes that can be made by hand) and starts the branch.
+  (the changes that can be made by hand) and starts the branch. Only channel
+  input at the end of a run stays in that run.
+- `setun.machine.TapeRow` / `Symbols` — what the I/O channels carry: a row of
+  seven holes per symbol, and the machine's symbol set. `step` faults on an
+  empty channel; `Machine.waitingFor` lets a driver wait instead.
 - `setun.machine.asm` — the assembler DSL: `Asm.page(n) { push(const(5));
   op(BasicOp.SAddT); jump("label") }` → a bootable `Program`. Two-pass
   (labels fix up at finish), constant pool grows from the page tail.

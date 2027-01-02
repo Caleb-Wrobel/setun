@@ -45,7 +45,7 @@ object EditForm:
   def submit(s: Session, f: Fields): Either[String, Session] =
     read(f).flatMap(edit => s.edit(edit).left.map(refusal(s, _)))
 
-  private def refusal(s: Session, f: Fault): String = f match
+  private[web] def refusal(s: Session, f: Fault): String = f match
     case _ if s.machine.fault.isDefined => "The machine has stopped. Step back first, then change something."
     case Fault.StackUnderflow           => "The stack doesn't hold that word right now."
     case Fault.ReadOnlyPage             => "That page is ROM. Only pages +5 to +13 can be changed."

@@ -114,6 +114,19 @@ org -13       ; every system call starts here
   RMC         ; return to the user program
 ```
 
+## Input and output
+
+`CG1`, `CG2` and `CG3` read one symbol from a channel and push it, and `LG1`,
+`LG2` and `LG3` write T to a channel and drop it. A symbol is a tryte, and it is
+in t both ways. The codes are in the
+[symbol set](setun-70/Setun_70_Symbol_Set.pdf): `0` is 364 and a full stop is
+−361, for example. Letters that look the same in Russian and English have one
+code, and there are no small letters.
+
+On the web page, a program that reads an empty channel waits until you send
+something. `Machine.step` faults there instead, and `Machine.waitingFor` tells
+beforehand.
+
 ## Start and end
 
 A program starts at the first instruction of the first page in the text. The

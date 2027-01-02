@@ -110,6 +110,9 @@ object Show:
 
   private def number(op: SpecialOp): Int = op.mnemonic.last.asDigit
 
+  /** A symbol to put in a line of text; `□` if it prints nothing. */
+  def symbol(t: Tryte): Char = Symbols.character(t).filter(c => c == ' ' || !c.isWhitespace).getOrElse('□')
+
   /** A change made by hand, such as `T = 10`. */
   def edit(e: Edit): String = e match
     case Edit.SetStack(0, w)           => s"T = ${word(w)}"
@@ -120,7 +123,7 @@ object Show:
     case Edit.SetE(t)                  => s"e = ${decimal(t.toInt)}"
     case Edit.SetMemory(page, addr, t) =>
       s"page ${signed(page)}, address ${signed(addr)} = ${decimal(t.toInt)}"
-    case Edit.AddInput(channel, n) => s"channel ${device(channel)} input = ${decimal(n)}"
+    case Edit.AddInput(channel, rows) => s"“${rows.map(row => symbol(TapeRow.toTryte(row))).mkString}” sent to channel ${device(channel)}"
 
   /** The original run is branch 0. */
   def branch(n: Int): String = if n == 0 then "Original run" else s"Branch $n"

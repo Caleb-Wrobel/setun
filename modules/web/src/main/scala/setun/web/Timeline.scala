@@ -7,8 +7,8 @@ object Timeline:
   def apply(workspace: Var[Workspace], session: Var[Session]): HtmlElement =
     val now = session.signal
     val speed = workspace.signal.map(_.speed).distinct
-    val ticks = now.map(_.playing).distinct.combineWith(speed).map: (playing, speed) =>
-      if playing.isEmpty then EventStream.empty
+    val ticks = now.map(_.moving).distinct.combineWith(speed).map: (moving, speed) =>
+      if moving.isEmpty then EventStream.empty
       // a periodic stream starts with an event at once; the first step comes a tick later
       else EventStream.periodic(speed.millisPerTick).drop(1).mapTo(speed.stepsPerTick)
 
@@ -28,7 +28,7 @@ object Timeline:
       div(
         cls := "buttons",
         playButton(Direction.Backward, "B", _ => "◀ Play back"),
-        playButton(Direction.Forward, "P", s => if s.canGoForward || !s.canGoBack then "Play ▶" else "Replay ▶"),
+        playButton(Direction.Forward, "P", s => if s.hasMore(Direction.Forward) || !s.canGoBack then "Play ▶" else "Replay ▶"),
         label(
           cls := "pick",
           span("Speed"),

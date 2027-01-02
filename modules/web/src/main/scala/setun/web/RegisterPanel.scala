@@ -12,7 +12,6 @@ object RegisterPanel:
       cls := "state registers",
       h2("Registers"),
       child <-- now.map(registers),
-      child.maybe <-- now.map(s => output(s.machine)),
       detailsTag(
         summaryTag("Less used registers"),
         child <-- now.map(s => moreRegisters(s.machine, s.changes)),
@@ -68,12 +67,6 @@ object RegisterPanel:
           ),
       )
     )
-
-  /** What the program has written out; nothing until it writes something. */
-  private def output(m: MachineState): Option[HtmlElement] =
-    val written = List(Trit.N, Trit.Z, Trit.P).flatMap: i =>
-      m.channels(i).output.map(w => row(false, s"channel ${Show.device(i)}", Show.word(w), Parts.trits(w)))
-    Option.when(written.nonEmpty)(div(h2("Output"), table(tbody(written))))
 
   private def page(n: Int): HtmlElement = Parts.trits(Trits.fromLong(n, 3))
 

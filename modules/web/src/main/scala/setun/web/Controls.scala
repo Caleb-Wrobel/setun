@@ -51,15 +51,18 @@ object Controls:
 
   /** Says so when the current entry is a change made by hand, not a step. */
   private def madeBy(s: Session): Option[HtmlElement] =
-    s.branches.editAt(s.history.position).map(e => p(cls := "edited", s"You set ${Show.edit(e)}."))
+    s.branches.editAt(s.history.position).map: e =>
+      p(cls := "edited", if e.isInput then s"Input: ${Show.edit(e)}." else s"You set ${Show.edit(e)}.")
 
   /** What happens next, or why nothing does. */
   private def next(s: Session): HtmlElement =
     val m = s.machine
-    m.fault match
-      case Some(f) => p(cls := "fault", b("Stopped. "), Show.fault(f))
-      case None if s.finished => p(b("Finished. "), "The program has reached its end.")
-      case None =>
+    (m.fault, s.waitingFor) match
+      case (_, Some(channel)) =>
+        p(b("Waiting. "), s"The program reads channel ${Show.device(channel)} next. Send it something under Input and output.")
+      case (Some(f), _) => p(cls := "fault", b("Stopped. "), Show.fault(f))
+      case _ if s.finished => p(b("Finished. "), "The program has reached its end.")
+      case _ =>
         m.memory.tryte(m.cPage, m.cOffset) match
           case Left(f) => p(cls := "fault", Show.fault(f))
           case Right(k) =>

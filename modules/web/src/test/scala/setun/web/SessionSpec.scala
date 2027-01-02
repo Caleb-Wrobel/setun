@@ -4,9 +4,11 @@ import setun.core.*
 import setun.machine.*
 
 class SessionSpec extends munit.FunSuite:
+  /** The samples that run without any input. */
+  private val samples = Sample.all.filter(_ != Sample.echo)
 
   test("a finished sample stops going forward, and every step can be taken back"):
-    for s <- Sample.all do
+    for s <- samples do
       val start = s.session
       val done = start.toEnd()
       assertEquals(done.forward, done)
@@ -21,7 +23,7 @@ class SessionSpec extends munit.FunSuite:
     assertEquals(forever.toEnd(limit = 1000).history.position, 1000)
 
   test("playing ends where stepping does, at every speed and in both directions"):
-    for s <- Sample.all; speed <- Speed.values do
+    for s <- samples; speed <- Speed.values do
       def play(from: Session) =
         Iterator.iterate(from)(_.tick(speed.stepsPerTick)).find(_.playing.isEmpty).get
       val end = play(s.session.toggle(Direction.Forward))
