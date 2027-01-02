@@ -241,12 +241,27 @@ class MachineSpec extends munit.FunSuite:
   test("CG pushes channel input with the bit-7 sign convention"):
     val prog = Asm.page(ProgPage) { op(SpecialOp.CG2); op(SpecialOp.CG2) }
     val ch = Channel(input = List(64 | 42, 42)) // bit 7 set → plus, clear → minus
+    val punched = t"+0+0+0".toInt               // 42 is 101010, and each 1 is a trit
     val m = prog.boot.copy(channels = prog.boot.channels.updated(Z, ch))
     val out = Machine.run(m, 2)
     assertEquals(out.fault, None)
     val senior = (v: Int) => Word.fromTrytes(v.bt, Tryte.Zero, Tryte.Zero)
-    assertEquals(out.operands, List(senior(-42), senior(42)))
+    assertEquals(out.operands, List(senior(-punched), senior(punched)))
     assertEquals(out.channels(Z).input, Nil)
+
+  test("only a read from an empty channel waits for input"):
+    val reads = Map(SpecialOp.CG1 -> N, SpecialOp.CG2 -> Z, SpecialOp.CG3 -> P)
+    for n <- Tryte.MinValue to Tryte.MaxValue do
+      val m = Asm.page(ProgPage)(raw(n.bt)).boot
+      val channel = Instruction.decode(n.bt) match
+        case Instruction.Special(op) => reads.get(op)
+        case _                       => None
+      assertEquals(Machine.waitingFor(m), channel)
+      assertEquals(channel.map(Fault.ChannelEmpty(_)), Machine.step(m).fault.collect { case f: Fault.ChannelEmpty => f })
+      for c <- channel do
+        val supplied = Edit.AddInput(c, List(1)).applyTo(m).toOption.get
+        assertEquals(Machine.waitingFor(supplied), None)
+        assertEquals(Machine.waitingFor(m.copy(c1 = N)), None) // not allowed, so nothing to wait for
 
   test("LU activates a channel and LG logs output; both pop"):
     val prog = Asm.page(ProgPage) { op(SpecialOp.LU3); op(SpecialOp.LG3) }

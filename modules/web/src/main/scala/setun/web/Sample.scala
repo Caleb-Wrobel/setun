@@ -74,6 +74,30 @@ object Sample:
       |""".stripMargin,
   )
 
+  val echo: Sample = Sample(
+    "echo",
+    "Echo: input and output",
+    "Reads symbols from channel 1 and writes them to channel 2, until it gets a full stop. " +
+      "Send it some text under Input and output.",
+    """; Repeats what you type
+      |loop:
+      |  CG1          ; read a symbol
+      |  push ref [copy:3]
+      |  W=S          ; keep a copy of it
+      |  LG2          ; write it
+      |  push [copy]  ; the symbol's code
+      |  push 361     ; a full stop is -361
+      |  S+T
+      |  jump end if zero
+      |  YFT
+      |  jump loop
+      |end:
+      |
+      |org 0
+      |copy: word 0
+      |""".stripMargin,
+  )
+
   val own: Sample = Sample(
     "own",
     "Your own program",
@@ -85,4 +109,4 @@ object Sample:
       |""".stripMargin,
   )
 
-  val all: List[Sample] = List(arithmetic, loop, systemCall, own)
+  val all: List[Sample] = List(arithmetic, loop, systemCall, echo, own)

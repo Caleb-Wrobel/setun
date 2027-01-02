@@ -106,6 +106,18 @@ trits): `W X Y Z 0 1 2 3 4` stand for −4…+4.
 | S26 | `LG2` | `00+++0` | 043 | Write to channel 2 from stack top; ↓ | `TRANSOUT(0)` |
 | S27 | `LG3` | `00++++` | 044 | Write to channel 3 from stack top; ↓ | `TRANSOUT(+1)` |
 
+## Symbols on the I/O channels
+
+A channel carries a symbol as a row of seven holes, and the machine holds it as
+a tryte (Brusentsov, Zhogolev and Maslov, page 11):
+
+- Holes 1–6 stand for the trits `k6`…`k1`, in that order. No hole is `0`.
+- A hole is `+` if hole 7 is punched too, and `-` if it isn't.
+- On output, hole 7 is punched if the tryte has no `-`.
+
+So `g[i,1:6]` above is six trits, not a binary number, and a tryte with both `+`
+and `-` can't be read from a channel. `Setun_70_Symbol_Set.pdf` has the symbols.
+
 ## Modes (register `c1`)
 
 - `c1 = −1` — **user mode**: basic operations (B1–B27) and

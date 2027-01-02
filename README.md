@@ -39,6 +39,10 @@ emulator in the browser. Pick a sample program, change it or write your own
 ([syntax](docs/assembly.md)), and step it forward and back; the page shows the registers, the operand stack and memory, and marks
 what each step changed. The ← and → keys step, R resets, E runs to the end.
 
+Programs can read and write text on the three I/O channels, in the machine's own
+[symbol set](docs/setun-70/Setun_70_Symbol_Set.pdf). One that finds no input
+waits until you type some. Input is part of the run, so it is replayed with it.
+
 The run also plays by itself, forward (P) or backward (B), at 1 to 1000 steps
 a second, and the timeline goes straight to any step that has already run.
 

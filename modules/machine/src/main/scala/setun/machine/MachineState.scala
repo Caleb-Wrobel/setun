@@ -16,9 +16,8 @@ enum Fault:
   case ChannelEmpty(channel: Trit)  // CG consumed a channel with no pending input
 
 /** One I/O channel's state — the spec's g (data), u (control) and a
-  * (active) registers, modeled purely. `input` holds pending device
-  * values that CG consumes (7-bit binary: bits 1–6 data, bit 7 the sign
-  * flag); `output` logs the words TRANSOUT (LG) has written. A driver
+  * (active) registers, modeled purely. `input` holds the rows
+  * (`TapeRow`) that a device has ready for CG to read; `output` logs the words TRANSOUT (LG) has written. A driver
   * loads `input` and drains `output` between steps.
   */
 final case class Channel(

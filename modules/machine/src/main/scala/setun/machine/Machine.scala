@@ -290,17 +290,30 @@ object Machine:
 
   // -- I/O channels ------------------------------------------------------
 
-  /** CG: read one pending value from channel i to the stack top:
+  /** The channel that the next instruction would read and find empty. The
+    * hardware waits for the device there, while `step` faults. A driver that
+    * can still supply input asks here first, and steps once there is some.
+    */
+  def waitingFor(m: MachineState): Option[Trit] =
+    if m.fault.isDefined || m.c1 == N then None
+    else
+      m.memory.tryte(m.cPage, m.cOffset).toOption.map(Instruction.decode)
+        .collect:
+          case Instruction.Special(SpecialOp.CG1) => N
+          case Instruction.Special(SpecialOp.CG2) => Z
+          case Instruction.Special(SpecialOp.CG3) => P
+        .filter(m.channels(_).input.isEmpty)
+
+  /** CG: read one pending row from channel i to the stack top:
     * T := 0, t := ±g[i,1:6], plus when bit 7 is set. Interpreted as a
     * push (as CP's "to stack top" is); consuming an empty channel
-    * faults — the hardware would wait on the device instead.
+    * faults (see `waitingFor`).
     */
   private def readChannel(m: MachineState, i: Trit): MachineState =
     val ch = m.channels(i)
     ch.input match
-      case v :: rest =>
-        val data = if ((v >> 6) & 1) == 1 then v & 63 else -(v & 63)
-        m.push(Word.fromTrytes(Tryte.fromInt(data), Tryte.Zero, Tryte.Zero)) match
+      case row :: rest =>
+        m.push(Word.fromTrytes(TapeRow.toTryte(row), Tryte.Zero, Tryte.Zero)) match
           case Left(f)   => m.fail(f)
           case Right(m2) => m2.copy(channels = m.channels.updated(i, ch.copy(input = rest))).advanced
       case Nil => m.fail(Fault.ChannelEmpty(i))

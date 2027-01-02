@@ -11,8 +11,13 @@ enum Edit:
   case SetE(value: Tryte)
   /** Replace one tryte of RAM. ROM can't be changed, as on the machine. */
   case SetMemory(page: Int, addr: Int, value: Tryte)
-  /** Queue one more value for a channel's device to deliver. */
-  case AddInput(channel: Trit, value: Int)
+  /** Queue more rows (`TapeRow`) for a channel's device to deliver. */
+  case AddInput(channel: Trit, rows: List[Int])
+
+  /** Whether this comes from a device, as input does while a program runs. */
+  def isInput: Boolean = this match
+    case _: AddInput => true
+    case _           => false
 
   /** The machine with this change made, or why it can't be. A faulted
     * machine has stopped for good, so it takes no changes.
@@ -29,6 +34,6 @@ enum Edit:
         case SetE(value) => Right(m.copy(e = value))
         case SetMemory(page, addr, value) =>
           m.memory.write(page, addr, Vector(value)).map(memory => m.copy(memory = memory))
-        case AddInput(channel, value) =>
+        case AddInput(channel, rows) =>
           val c = m.channels(channel)
-          Right(m.copy(channels = m.channels.updated(channel, c.copy(input = c.input :+ value))))
+          Right(m.copy(channels = m.channels.updated(channel, c.copy(input = c.input ++ rows))))

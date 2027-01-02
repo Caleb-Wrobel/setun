@@ -3,15 +3,17 @@ package setun.web
 import com.raquo.laminar.api.L.*
 
 /** The machine itself: the map of memory and the stack beside the registers,
-  * and below them the program's page and the stack's page, open together.
+  * then its I/O channels, and below them the program's page and the stack's page, open together.
   */
 object MachinePanel:
-  def apply(now: Signal[Session]): HtmlElement =
+  def apply(session: Var[Session]): HtmlElement =
+    val now = session.signal
     val view = MemoryView(now)
     div(
       cls := "machine",
       div(MemoryPanel.map(view), StackPanel(now)),
       RegisterPanel(now),
+      IoPanel(session),
       MemoryPanel.pages(view),
       ProgramPanel(now),
     )

@@ -7,12 +7,18 @@ final case class Split(parent: Int, at: Int)
 
 /** One run among several. Its history reaches all the way back to the
   * boot state, including the part it has in common with its parent.
-  * `edits` are its first entries after the split, one entry each.
+  * `edits` are the entries recorded in this branch that were made by hand,
+  * by entry number; all its other entries are steps.
   */
-final case class Branch(history: History, split: Option[Split], edits: Vector[Edit]):
+final case class Branch(history: History, split: Option[Split], edits: Map[Int, Edit]):
+  /** The edits that the branch started with, before its first step. */
+  def firstEdits: List[Edit] = split.toList.flatMap: s =>
+    Iterator.from(s.at + 1).map(edits.get).takeWhile(_.isDefined).flatten
+
+  def atLast: Boolean = history.position == history.last
+
   /** True until the branch takes its first step of its own. */
-  def onlyEdits: Boolean = split.exists: s =>
-    history.position == history.last && history.last == s.at + edits.length
+  def onlyEdits: Boolean = split.exists(s => atLast && history.last == s.at + firstEdits.length)
 
 /** A tree of runs that all start from the same boot state. The first is
   * the original run; each of the others split off from an earlier one
@@ -37,19 +43,24 @@ final case class Branches private (all: Vector[Branch], selected: Int):
   /** Change the machine where it stands and carry on in a new branch, so
     * that the run so far stays as it was. Several edits in a row belong to
     * one branch: it only counts as a run of its own once it has stepped.
+    *
+    * Input that arrives at the end of a run is part of that run, not a
+    * change to it, so it needs no branch. Earlier on it does, because the
+    * steps recorded after it ran without it.
     */
   def edit(change: Edit): Either[Fault, Branches] =
     change.applyTo(history.current).map: changed =>
       val edited = history.edited(_ => changed)
-      if current.onlyEdits then replaceCurrent(current.copy(edited, edits = current.edits :+ change))
+      val entry = edited.position -> change
+      val isNewInput = current.atLast && change.isInput
+      if isNewInput || current.onlyEdits then
+        replaceCurrent(current.copy(edited, edits = current.edits + entry))
       else
         val split = Split(owner(history.position), history.position)
-        Branches(all :+ Branch(edited, Some(split), Vector(change)), selected = all.length)
+        Branches(all :+ Branch(edited, Some(split), Map(entry)), selected = all.length)
 
   /** The edit that led to entry `n` of the current run, if it wasn't a step. */
-  def editAt(n: Int): Option[Edit] =
-    val branch = all(owner(n))
-    branch.split.flatMap(s => branch.edits.lift(n - s.at - 1))
+  def editAt(n: Int): Option[Edit] = all(owner(n)).edits.get(n)
 
   /** The branch that entry `n` of the current run was recorded in: the
     * current one, or an ancestor if `n` lies before the split.
@@ -66,4 +77,4 @@ final case class Branches private (all: Vector[Branch], selected: Int):
 
 object Branches:
   def start(boot: MachineState, interval: Int = History.DefaultInterval): Branches =
-    Branches(Vector(Branch(History.start(boot, interval), None, Vector.empty)), selected = 0)
+    Branches(Vector(Branch(History.start(boot, interval), None, Map.empty)), selected = 0)

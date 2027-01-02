@@ -48,7 +48,7 @@ class BranchesSpec extends munit.FunSuite:
     val first = edited(Branches.start(counter.boot).goTo(4), Edit.SetE(7.bt))
     val both = edited(first, Edit.SetR(9.bw))
     assertEquals(both.all.length, 2)
-    assertEquals(both.current.edits, Vector(Edit.SetE(7.bt), Edit.SetR(9.bw)))
+    assertEquals(both.current.firstEdits, List(Edit.SetE(7.bt), Edit.SetR(9.bw)))
     assertEquals((both.history.current.e, both.history.current.r), (7.bt, 9.bw))
     assertEquals(both.back.history.current.r, Word.Zero)
     assertEquals((0 to 7).map(both.goTo(7).editAt).toList,
@@ -74,8 +74,8 @@ class BranchesSpec extends munit.FunSuite:
     assertEquals(Edit.SetR(5.bw).applyTo(m), Right(m.copy(r = 5.bw)))
     assertEquals(Edit.SetY(5.bw).applyTo(m), Right(m.copy(y = 5.bw)))
     assertEquals(Edit.SetE(5.bt).applyTo(m), Right(m.copy(e = 5.bt)))
-    val queued = Edit.AddInput(Trit.N, 69).applyTo(m).flatMap(Edit.AddInput(Trit.N, 70).applyTo)
-    assertEquals(queued.map(_.channels(Trit.N).input), Right(List(69, 70)))
+    val queued = Edit.AddInput(Trit.N, List(69, 70)).applyTo(m).flatMap(Edit.AddInput(Trit.N, List(71)).applyTo)
+    assertEquals(queued.map(_.channels(Trit.N).input), Right(List(69, 70, 71)))
 
   test("memory edits reach all of RAM and nothing else"):
     val m = counter.boot
@@ -95,8 +95,32 @@ class BranchesSpec extends munit.FunSuite:
   test("different input on a channel gives a different future"):
     val reader = Asm.page(5) { op(BasicOp.EInc); op(SpecialOp.CG1) }
     val start = Branches.start(reader.boot).forward
-    val five = edited(start, Edit.AddInput(Trit.N, 69)).forward  // 69 is 5 with the sign bit
-    val nine = edited(five.select(0), Edit.AddInput(Trit.N, 73)).forward
+    def input(n: Int) = Edit.AddInput(Trit.N, List(TapeRow.fromTryte(n.bt)))
+    val ten = edited(start, input(10)).forward
+    val nine = edited(ten.back.back, input(9)).forward
     def read(b: Branches) = b.history.current.operands.head.trytes._1
-    assertEquals((read(five), read(nine), read(nine.select(1))), (5.bt, 9.bt, 5.bt))
+    assertEquals((read(ten), read(nine), read(nine.select(0).goTo(3))), (10.bt, 9.bt, 10.bt))
     assertEquals(start.forward.history.current.fault, Some(Fault.ChannelEmpty(Trit.N)))
+
+  test("input at the end of a run belongs to it, and earlier input starts a branch"):
+    val reader = Asm.page(5):
+      label("loop")
+      op(SpecialOp.CG1)
+      op(SpecialOp.LG2)
+      jump("loop")
+    val input = Edit.AddInput(Trit.N, List(1, 2))
+    val live = edited(edited(Branches.start(reader.boot), input).goTo(9), input).goTo(18)
+    assertEquals((live.all.length, live.history.current.channels(Trit.Z).output.length), (1, 4))
+    assertEquals((0 to 18).filter(live.editAt(_).isDefined).toList, List(1, 10))
+    // walking it again, in either direction, meets the same states
+    val seen = states(live.history)
+    assertEquals(seen.indices.map(n => live.goTo(n).history.current).toVector, seen)
+    assertEquals(Iterator.iterate(live)(_.back).take(19).map(_.history.current).toVector.reverse, seen)
+    assertEquals(Iterator.iterate(live.goTo(0))(_.forward).take(19).map(_.history.current).toVector, seen)
+    // in the middle it would change what was recorded, so that is kept
+    for n <- 0 until 18 do
+      val branch = edited(live.goTo(n), input)
+      assertEquals(branch.current.split, Some(Split(0, n)))
+      assertEquals(states(branch.select(0).history), seen)
+      // and once there, more input carries on in the same branch
+      assertEquals(edited(branch.forward, input).all.length, 2)

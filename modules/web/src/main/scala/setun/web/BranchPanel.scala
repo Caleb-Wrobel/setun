@@ -33,7 +33,7 @@ object BranchPanel:
   /** Where a branch split off, and what was changed there. */
   private def origin(b: Branch): Option[HtmlElement] =
     b.split.map: s =>
-      span(s"${b.edits.map(Show.edit).mkString("; ")}, after step ${s.at} of ${Show.branch(s.parent).toLowerCase}")
+      span(s"${b.firstEdits.map(Show.edit).mkString("; ")}, after step ${s.at} of ${Show.branch(s.parent).toLowerCase}")
 
   private def longest(b: Branches): Int = b.all.map(_.history.last).max
 

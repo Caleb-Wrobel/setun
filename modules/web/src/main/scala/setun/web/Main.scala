@@ -10,7 +10,6 @@ object Main:
   def page(): HtmlElement =
     val workspace = Var(Drafts.load())
     val session = workspace.zoomLazy(_.session)((w, s) => w.copy(session = s))
-    val now = session.signal
     mainTag(
       windowEvents(_.onKeyDown) --> (e => Controls.onKey(e, session)),
       // only when a text changes: a run that plays changes the workspace many times a second
@@ -23,7 +22,7 @@ object Main:
       div(
         cls := "panels",
         div(Editor(workspace), BranchPanel(session)),
-        MachinePanel(now),
+        MachinePanel(session),
       ),
       footerTag(a(href := "https://github.com/Caleb-Wrobel/setun", "Source on GitHub")),
     )

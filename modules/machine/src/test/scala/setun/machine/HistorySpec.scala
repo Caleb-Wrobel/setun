@@ -49,7 +49,7 @@ class HistorySpec extends munit.FunSuite:
 
   test("an outside change is an entry of its own that survives going back"):
     def addInput(m: MachineState) =
-      m.copy(channels = m.channels.updated(Trit.N, Channel(input = List(69))))
+      m.copy(channels = m.channels.updated(Trit.N, Channel(input = List(64 + 5))))
     val prog = Asm.page(5):
       for _ <- 1 to 3 do op(BasicOp.EInc)
       op(SpecialOp.CG1)
@@ -59,7 +59,7 @@ class HistorySpec extends munit.FunSuite:
     assertEquals(edited.position, 4)
     val done = edited.forward.forward
     assertEquals(done.current.fault, None)
-    assertEquals(done.current.operands.head.trytes._1, 5.bt)
+    assertEquals(done.current.operands.head.trytes._1, t"+0+")
 
     val states = (0 to done.last).map(done.goTo(_).current)
     assertEquals(states(3).channels(Trit.N).input, Nil)
