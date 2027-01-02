@@ -42,6 +42,12 @@ object Editor:
         ),
         child.maybe <-- now.map(w => w.sample != Sample.own && w.isEdited(w.sample)).distinct.map:
           Option.when(_)(button(typ := "button", "Undo my changes", onClick --> (_ => workspace.update(_.restore)))),
+        button(
+          typ := "button",
+          "Copy link",
+          title := "A link that opens this page with the program in it",
+          onClick --> (_ => Address.share(workspace)),
+        ),
         a(href := Syntax, "How to write programs"),
       ),
       div(
@@ -50,6 +56,7 @@ object Editor:
           cls := "mistakes",
           children <-- now.map(_.errors).distinct.map(_.map(e => li(s"Line ${e.line}: ${e.message}"))),
         ),
+        child.maybe <-- now.map(_.notice).distinct.map(_.map(n => p(cls := "notice", n.text))),
         p(cls := "note", child.text <-- now.map(note).distinct),
       ),
     ).amend(cls := "editor")
@@ -59,7 +66,7 @@ object Editor:
     else Option.when(!w.isCurrent)("Not assembled")
 
   private def note(w: Workspace): String =
-    if w.errors.nonEmpty then "Fix this, then assemble again."
+    if w.errors.nonEmpty then "Fix this, then assemble again. Until then, the machine keeps the last program."
     else if !w.isCurrent then "The machine still has the version from before your changes."
     else ""
 

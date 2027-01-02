@@ -46,6 +46,10 @@ waits until you type some. Input is part of the run, so it is replayed with it.
 The run also plays by itself, forward (P) or backward (B), at 1 to 1000 steps
 a second, and the timeline goes straight to any step that has already run.
 
+**Copy link** makes a link that opens the page with your program in it, for a
+blog post or a friend. The whole program is in the link itself, and it is never
+sent to the server. Opening one leaves the reader's own programs as they were.
+
 The instruction set opens as a card beside the program (I, and Esc to close it).
 Sections close by their headings, and the colors can be light, night or the
 device's own; the page remembers both.

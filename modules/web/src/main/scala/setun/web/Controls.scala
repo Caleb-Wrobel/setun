@@ -23,9 +23,9 @@ object Controls:
         cls := "pick",
         span("Program"),
         select(
-          Sample.all.map: s =>
+          children <-- workspace.signal.map(_.programs).distinct.map(_.map: s =>
             val edited = workspace.signal.map(w => s != Sample.own && w.isEdited(s)).distinct
-            option(value := s.id, child.text <-- edited.map(if _ then s"${s.name} (edited)" else s.name)),
+            option(value := s.id, child.text <-- edited.map(if _ then s"${s.name} (edited)" else s.name))),
           value <-- workspace.signal.map(_.sample.id),
           onChange.mapToValue --> (id => workspace.update(_.choose(id))),
         ),
