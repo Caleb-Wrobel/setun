@@ -75,7 +75,7 @@ request to its own preview link.
 ## Quick start
 
 ```bash
-sbt test   # JVM, JavaScript and WebAssembly; the last needs Node 25 or newer
+sbt test   # JVM, JavaScript and WebAssembly; the latter two need Node 22 or newer
 ```
 
 ```scala

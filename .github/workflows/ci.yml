@@ -27,7 +27,7 @@ jobs:
           # coverage runs need a cold build cache
           disk-cache: false
 
-      # Scala.js tests run in Node; the WebAssembly ones need 25 or newer
+      # Scala.js tests run in Node; 26 runs the WebAssembly ones without node22.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: 26

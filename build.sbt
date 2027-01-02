@@ -1,3 +1,4 @@
+import org.scalajs.jsenv.nodejs.NodeJSEnv
 import org.scalajs.linker.interface.ESVersion
 
 // io.tritium is deliberate: setun is the emulator substrate for the
@@ -92,7 +93,8 @@ lazy val web = (project in file("modules/web"))
   )
 
 // The same page and the same sources, linked to WebAssembly. Its tests are
-// those of all three modules, run as WebAssembly, which needs Node 25 or newer.
+// those of all three modules, run as WebAssembly (Node 22 with a little help
+// from node22.cjs, Node 25 and newer without).
 lazy val webWasm = (project in file("modules/web-wasm"))
   .enablePlugins(ScalaJSPlugin)
   .dependsOn(web)
@@ -105,6 +107,8 @@ lazy val webWasm = (project in file("modules/web-wasm"))
     scalaJSLinkerConfig ~= (_
       .withModuleKind(ModuleKind.ESModule)
       .withESFeatures(_.withESVersion(ESVersion.ES2022).withUseWebAssembly(true))),
+    Test / jsEnv := Def.uncached(NodeJSEnv(NodeJSEnv.Config()
+      .withArgs(List("--require", (baseDirectory.value / "node22.cjs").getAbsolutePath)))),
     Test / unmanagedSourceDirectories ++= Seq("core", "machine", "web")
       .map(m => (ThisBuild / baseDirectory).value / "modules" / m / "src" / "test" / "scala"),
   )

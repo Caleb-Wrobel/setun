@@ -11,7 +11,7 @@ names here.
 
 - `sbt compile` — build everything
 - `sbt test` — run all tests (munit), on the JVM, as JavaScript and as WebAssembly
-  (needs Node 25 or newer)
+  (needs Node 22 or newer)
 - `sbt "core/testOnly setun.core.*"` — core tests only
 - `sbt web/site` — build the web page into `target/site` (open its
   `index.html` directly; no server needed)
