@@ -9,12 +9,10 @@ import com.raquo.laminar.api.L.*
 object Editor:
   private val Syntax = "https://github.com/Caleb-Wrobel/setun/blob/main/docs/assembly.md"
 
-  def apply(workspace: Var[Workspace]): HtmlElement =
+  def apply(workspace: Var[Workspace], settings: Var[Settings]): HtmlElement =
     val now = workspace.signal
     def assemble(): Unit = workspace.update(_.assemble)
-    sectionTag(
-      cls := "editor",
-      h2(Role.color(Some(Role.Program)), "Program"),
+    Fold(Panel.Editor, settings, "Program", Some(Role.Program), now.map(attention))(
       p(cls := "about", child.text <-- now.map(_.sample.about).distinct),
       div(
         cls := "text",
@@ -54,7 +52,11 @@ object Editor:
         ),
         p(cls := "note", child.text <-- now.map(note).distinct),
       ),
-    )
+    ).amend(cls := "editor")
+
+  private def attention(w: Workspace): Option[String] =
+    if w.errors.nonEmpty then Some(if w.errors.length == 1 then "1 mistake" else s"${w.errors.length} mistakes")
+    else Option.when(!w.isCurrent)("Not assembled")
 
   private def note(w: Workspace): String =
     if w.errors.nonEmpty then "Fix this, then assemble again."

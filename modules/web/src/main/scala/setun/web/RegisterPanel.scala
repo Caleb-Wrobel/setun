@@ -7,16 +7,14 @@ import Parts.row
 
 /** The registers. Those that point at a page have that page's color. */
 object RegisterPanel:
-  def apply(now: Signal[Session]): HtmlElement =
-    sectionTag(
-      cls := "state registers",
-      h2("Registers"),
+  def apply(now: Signal[Session], settings: Var[Settings]): HtmlElement =
+    Fold(Panel.Registers, settings, "Registers")(
       child <-- now.map(registers),
       detailsTag(
         summaryTag("Less used registers"),
         child <-- now.map(s => moreRegisters(s.machine, s.changes)),
       ),
-    )
+    ).amend(cls := "state registers")
 
   private def registers(s: Session): HtmlElement =
     val m = s.machine

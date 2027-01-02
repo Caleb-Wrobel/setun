@@ -36,7 +36,7 @@ object Controls:
         control("← Back", "←", _.canGoBack, _.back),
         control("Step →", "→", _.canGoForward, _.forward).amend(cls := "primary"),
         control("Run to end", "E", _.canGoForward, _.toEnd()),
-        reference,
+        Reference(now),
       ),
       div(
         cls := "status",
@@ -70,13 +70,16 @@ object Controls:
             p("Next: ", code(Show.mnemonic(i)), " ", Show.meaning(m, i))
 
   /** Keys work anywhere except in lists and text fields, which use them themselves. */
-  def onKey(e: dom.KeyboardEvent, session: Var[Session]): Unit =
+  def isShortcut(e: dom.KeyboardEvent): Boolean =
     val typing = e.target match
       case _: dom.HTMLSelectElement   => true
       case _: dom.HTMLTextAreaElement => true
       case i: dom.HTMLInputElement    => i.`type` == "text"
       case _                          => false
-    if !typing && !e.ctrlKey && !e.metaKey && !e.altKey then
+    !typing && !e.ctrlKey && !e.metaKey && !e.altKey
+
+  def onKey(e: dom.KeyboardEvent, session: Var[Session]): Unit =
+    if isShortcut(e) then
       val go: Option[Session => Session] = e.key match
         case "ArrowRight" => Some(_.forward)
         case "ArrowLeft"  => Some(_.back)
@@ -88,12 +91,3 @@ object Controls:
       go.foreach: f =>
         e.preventDefault()
         session.update(f)
-
-  /** Opens in its own tab, because leaving the page would lose the run. */
-  private def reference: HtmlElement =
-    a(
-      cls := "reference",
-      href := "https://github.com/Caleb-Wrobel/setun/blob/main/docs/setun-70/instruction-set.md",
-      target := "_blank",
-      "Instruction set ↗",
-    )

@@ -5,12 +5,10 @@ import setun.machine.*
 
 /** The words on the operand stack, top first. */
 object StackPanel:
-  def apply(now: Signal[Session]): HtmlElement =
-    sectionTag(
-      cls := "state stack",
-      h2(Role.color(Some(Role.Stack)), "Operand stack"),
+  def apply(now: Signal[Session], settings: Var[Settings]): HtmlElement =
+    Fold(Panel.Stack, settings, "Operand stack", Some(Role.Stack))(
       child <-- now.map(s => stack(s.machine, s.changes)),
-    )
+    ).amend(cls := "state stack")
 
   private def stack(m: MachineState, changes: Changes): HtmlElement =
     val words = m.operands
