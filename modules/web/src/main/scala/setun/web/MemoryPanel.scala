@@ -49,12 +49,12 @@ object MemoryPanel:
       ),
     ).amend(cls := "memory")
 
-  def pages(view: MemoryView, settings: Var[Settings]): HtmlElement =
+  def pages(view: MemoryView, settings: Var[Settings], pick: Observer[Picked]): HtmlElement =
     Fold(Panel.Pages, settings, "Open pages")(
       div(
         cls := "grids",
         children <-- view.now.combineWith(view.open, view.decimal.signal).map: (s, open, decimal) =>
-          open.map(grid(s, _, decimal)),
+          open.map(grid(s, _, decimal, pick)),
       ),
       key,
     ).amend(cls := "memory open")
@@ -87,7 +87,7 @@ object MemoryPanel:
       onClick.compose(_.sample(now).filter(_.machine.stackPage != page)) --> (_ => view.pinned.set(Some(page))),
     )
 
-  private def grid(s: Session, page: Int, decimal: Boolean): HtmlElement =
+  private def grid(s: Session, page: Int, decimal: Boolean, pick: Observer[Picked]): HtmlElement =
     val m = s.machine
     val cells = Changes.contents(m, page)
     val changed = s.changes.cells(page)
@@ -126,8 +126,14 @@ object MemoryPanel:
                     ++ Option.when(next)("next instruction")
                     ++ Option.when(changed(addr))("changed by the last step")
                     ++ Option.when(free)("free stack space")).mkString(", "),
-                  if decimal then code(cls("zero") := tryte == Tryte.Zero, Show.decimal(tryte.toInt))
-                  else Parts.trits(tryte),
+                  Parts.value(
+                    s"Page ${Show.signed(page)}, address ${Show.signed(addr)}",
+                    role,
+                    tryte.trits,
+                    if decimal then code(cls("zero") := tryte == Tryte.Zero, Show.decimal(tryte.toInt))
+                    else Parts.trits(tryte),
+                    pick,
+                  ),
                 )
             )
         ),

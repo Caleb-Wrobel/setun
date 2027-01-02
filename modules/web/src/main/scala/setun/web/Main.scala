@@ -12,6 +12,7 @@ object Main:
     val workspace = Var(Address.open(Drafts.load()))
     val settings = Var(Settings.load())
     val session = workspace.zoomLazy(_.session)((w, s) => w.copy(session = s))
+    val picked = Var(Option.empty[Picked])
     mainTag(
       windowEvents(_.onKeyDown) --> (e => Controls.onKey(e, session)),
       // another link opened in the same tab doesn't load the page again
@@ -31,7 +32,8 @@ object Main:
       div(
         cls := "panels",
         div(Editor(workspace, settings), BranchPanel(session, settings)),
-        MachinePanel(session, settings),
+        MachinePanel(session, settings, picked.writer.contramapSome),
       ),
+      NumberCard(picked, session.signal),
       footerTag(a(href := "https://github.com/Caleb-Wrobel/setun", "Source on GitHub")),
     )

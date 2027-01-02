@@ -7,26 +7,28 @@ import Parts.row
 
 /** The registers. Those that point at a page have that page's color. */
 object RegisterPanel:
-  def apply(now: Signal[Session], settings: Var[Settings]): HtmlElement =
+  def apply(now: Signal[Session], settings: Var[Settings], pick: Observer[Picked]): HtmlElement =
     Fold(Panel.Registers, settings, "Registers")(
-      child <-- now.map(registers),
+      child <-- now.map(registers(_, pick)),
       detailsTag(
         summaryTag("Less used registers"),
         child <-- now.map(s => moreRegisters(s.machine, s.changes)),
       ),
     ).amend(cls := "state registers")
 
-  private def registers(s: Session): HtmlElement =
+  private def registers(s: Session, pick: Observer[Picked]): HtmlElement =
     val m = s.machine
     val changes = s.changes
     def pageReg(i: Trit) =
       row(changes.in(_.h(i)), s"h[${Show.signed(i.value)}]", s"page ${Show.signed(m.h(i))}", page(m.h(i)))
         .amend(Role.color(Role.ofPage(s, m.h(i))))
+    def value(name: String, trits: Vector[Trit], text: HtmlElement) =
+      Parts.value(s"$name register", None, trits, text, pick)
     table(
       tbody(
-        row(changes.in(_.r), "R", Show.word(m.r), Parts.trits(m.r)),
-        row(changes.in(_.y), "Y", Show.word(m.y), Parts.trits(m.y)),
-        row(changes.in(_.e), "e", Show.decimal(m.e.toInt), Parts.trits(m.e)),
+        row(changes.in(_.r), "R", Show.word(m.r), value("R", m.r.trits, Parts.trits(m.r))),
+        row(changes.in(_.y), "Y", Show.word(m.y), value("Y", m.y.trits, Parts.trits(m.y))),
+        row(changes.in(_.e), "e", Show.decimal(m.e.toInt), value("e", m.e.trits, Parts.trits(m.e))),
         row(changes.in(_.c1), "mode", Show.mode(m.c1), Parts.trits(Vector(m.c1))),
         row(
           changes.in(x => (x.cPage, x.cOffset)),

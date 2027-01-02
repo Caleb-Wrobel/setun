@@ -43,6 +43,10 @@ Programs can read and write text on the three I/O channels, in the machine's own
 [symbol set](docs/setun-70/Setun_70_Symbol_Set.pdf). One that finds no input
 waits until you type some. Input is part of the run, so it is replayed with it.
 
+Click a value on the stack, in R, Y or e, or in an open page of memory to take
+it apart: a card shows what each trit adds, and lets you flip trits or type
+another number. Nothing you do there changes the machine.
+
 The run also plays by itself, forward (P) or backward (B), at 1 to 1000 steps
 a second, and the timeline goes straight to any step that has already run.
 
@@ -75,6 +79,10 @@ computer's address.
 
 CI publishes the same files to Vercel: `main` to production, and each pull
 request to its own preview link.
+
+A smaller page, [`converter.html`](https://setun.notthementalist.com/converter.html),
+converts between decimal and balanced ternary on a balance scale.
+[`docs/converter.md`](docs/converter.md) says how to put it in a blog post.
 
 ## Quick start
 

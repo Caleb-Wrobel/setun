@@ -23,6 +23,16 @@ object Parts:
     val (a, b, c) = w.trytes
     span(cls := "word", trits(a), " ", trits(b), " ", trits(c))
 
+  /** A value that opens on a card when it is clicked; `text` is what it looks like. */
+  def value(name: String, role: Option[Role], trits: Vector[Trit], text: HtmlElement, pick: Observer[Picked]): HtmlElement =
+    button(
+      typ := "button",
+      cls := "pick-value",
+      aria.label := s"$name: ${Show.decimal(Trits.toLong(trits))}",
+      text,
+      inContext(el => onClick.mapTo(Picked(name, role, trits, el.ref)) --> pick),
+    )
+
   /** Marks a row as changed by the last step, in shape as well as colour. */
   def changeMark(changed: Boolean): HtmlElement =
     td(cls := "mark", if changed then span(aria.label := "changed", role := "img", "◆") else emptyNode)

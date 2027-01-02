@@ -1,0 +1,108 @@
+/* The colors and the font are those of notthementalist.com, where the
+   converter is shown inside a post. */
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#2c2620, #e9e3d6);
+  --muted: light-dark(#6c6350, #9a9286);
+  --ground: light-dark(#fffdf7, #1b1815);
+  --raised: light-dark(#f8f3e7, #221f1a);
+  --line: light-dark(#ddd2b8, #3a342d);
+  --accent: light-dark(#0f7a85, #6cd0d8);
+  --wrong: light-dark(#a3341f, #f5917a);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 0.875rem/1.5 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+main { max-width: 36rem; margin: 0 auto; padding: 1rem; }
+p { margin: 0; }
+
+button {
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation; /* quick taps don't zoom */
+}
+button:not(:disabled) { cursor: pointer; }
+button:not(:disabled):hover { border-color: var(--ink); }
+button:disabled { opacity: 0.45; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.places { justify-content: center; margin-top: 1rem; }
+.place { flex-basis: 3.25rem; min-width: 2.125rem; }
+
+/* -- the scale ------------------------------------------------------------ */
+
+.scale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+.side { display: contents; }
+.pan {
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap-reverse; /* from the bottom up, where one row is too narrow */
+  place-content: flex-start center;
+  align-items: flex-start;
+  gap: 0 0.25rem;
+  height: 4.25rem; /* the same with any weights, so nothing below moves */
+  border-bottom: 4px solid var(--ink);
+}
+.side p { grid-row: 3; color: var(--muted); font-size: 0.8125rem; text-align: center; }
+
+/* the beam joins the middles of the pans and rests on a point */
+.beam { grid-row: 2; grid-column: 1 / -1; position: relative; height: 2rem; }
+.beam::before {
+  content: "";
+  position: absolute;
+  inset: 0 25% auto;
+  height: 0.75rem;
+  border: solid var(--ink);
+  border-width: 0 4px 4px;
+}
+.beam::after {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  left: calc(50% - 0.75rem);
+  border: solid transparent;
+  border-width: 0 0.75rem 1rem;
+  border-bottom-color: var(--ink);
+}
+
+.weight, .load { display: grid; flex: none; place-items: center; border: 2px solid var(--ink); font-weight: 600; }
+.weight { --size: 1.5rem; width: var(--size); height: var(--size); border-bottom: 0; border-radius: 3px 3px 0 0; font-size: 0.75rem; }
+.weight.plus { background: var(--ink); color: var(--ground); }
+.size-1 { --size: 1.75rem; }
+.size-2 { --size: 2rem; }
+.size-3 { --size: 2.25rem; }
+.size-4 { --size: 2.5rem; }
+.size-5 { --size: 2.875rem; }
+.load {
+  min-width: 3.25rem;
+  height: 3.25rem;
+  padding: 0 0.25rem;
+  border-color: var(--accent);
+  border-bottom: 0;
+  border-radius: 1.625rem 1.625rem 0 0;
+  color: var(--accent);
+  font-size: 1.125rem;
+}
+
+/* a phone: the weights take two rows */
+@media (max-width: 30rem) {
+  main { padding: 0.75rem; }
+  .places { gap: 0.25rem; }
+  .pan { height: 6rem; }
+  .weight { --size: 1.25rem; font-size: 0.6875rem; }
+  .size-1 { --size: 1.375rem; }
+  .size-2 { --size: 1.5rem; }
+  .size-3 { --size: 1.75rem; }
+  .size-4 { --size: 2rem; }
+  .size-5 { --size: 2.25rem; }
+  .load { min-width: 2.75rem; height: 2.75rem; font-size: 1rem; }
+}
