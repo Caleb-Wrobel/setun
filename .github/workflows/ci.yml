@@ -27,13 +27,13 @@ jobs:
           # coverage runs need a cold build cache
           disk-cache: false
 
-      # Scala.js tests run in Node
+      # Scala.js tests run in Node; 26 runs the WebAssembly ones without node22.cjs
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
 
       # root aggregates both platforms; coverage is measured on the JVM
-      - name: Test on JVM and Scala.js, with coverage, and build the page
+      - name: Test on JVM, JavaScript and WebAssembly, with coverage, and build the page
         run: sbt --batch -Dcoverage=true "testFull; coverageReport; web/site"
 
       - name: Keep the built page for the deploy job

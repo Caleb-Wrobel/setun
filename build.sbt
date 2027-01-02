@@ -1,3 +1,6 @@
+import org.scalajs.jsenv.nodejs.NodeJSEnv
+import org.scalajs.linker.interface.ESVersion
+
 // io.tritium is deliberate: setun is the emulator substrate for the
 // future tritium balanced ternary engine, which owns the org.
 ThisBuild / organization := "io.tritium"
@@ -56,8 +59,9 @@ lazy val machine = (projectMatrix in file("modules/machine"))
   .jsPlatform(scalaVersions = Seq(scala3))
 
 // The browser page (Laminar), Scala.js only. `web/site` assembles the
-// finished static site — optimised JavaScript plus modules/web/static —
-// in target/site, which is exactly what gets published.
+// finished static site — the optimised page as JavaScript (main.js) and as
+// WebAssembly (wasm/), plus modules/web/static — in target/site, which is
+// exactly what gets published. index.html picks one of the two.
 val site = taskKey[File]("Build the static site into target/site")
 
 lazy val web = (project in file("modules/web"))
@@ -78,16 +82,42 @@ lazy val web = (project in file("modules/web"))
       IO.copyDirectory(baseDirectory.value / "static", out)
       report.publicModules.foreach: m =>
         IO.copyFile(jsDir / m.moduleFileName, out / m.moduleFileName)
+      val _ = (LocalProject("webWasm") / Compile / fullLinkJS).value
+      val wasmDir = (LocalProject("webWasm") / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value
+      // the module, its loader and the .wasm file, which belong together
+      (wasmDir * ("*.js" || "*.wasm")).get().foreach: f =>
+        IO.copyFile(f, out / "wasm" / f.getName)
       streams.value.log.info(s"site -> $out")
       out
     },
+  )
+
+// The same page and the same sources, linked to WebAssembly. Its tests are
+// those of all three modules, run as WebAssembly (Node 22 with a little help
+// from node22.cjs, Node 25 and newer without).
+lazy val webWasm = (project in file("modules/web-wasm"))
+  .enablePlugins(ScalaJSPlugin)
+  .dependsOn(web)
+  .settings(commonSettings)
+  .settings(
+    name := "setun-web-wasm",
+    publish / skip := true,
+    scalaJSUseMainModuleInitializer := true,
+    Compile / mainClass := Some("setun.web.Main"),
+    scalaJSLinkerConfig ~= (_
+      .withModuleKind(ModuleKind.ESModule)
+      .withESFeatures(_.withESVersion(ESVersion.ES2022).withUseWebAssembly(true))),
+    Test / jsEnv := Def.uncached(NodeJSEnv(NodeJSEnv.Config()
+      .withArgs(List("--require", (baseDirectory.value / "node22.cjs").getAbsolutePath)))),
+    Test / unmanagedSourceDirectories ++= Seq("core", "machine", "web")
+      .map(m => (ThisBuild / baseDirectory).value / "modules" / m / "src" / "test" / "scala"),
   )
 
 lazy val coverageReport =
   taskKey[Unit]("Aggregate -coverage-out data into a Cobertura XML report")
 
 lazy val root = (project in file("."))
-  .aggregate((core.projectRefs ++ machine.projectRefs :+ (web: ProjectReference))*)
+  .aggregate((core.projectRefs ++ machine.projectRefs ++ Seq[ProjectReference](web, webWasm))*)
   .settings(
     name := "setun",
     publish / skip := true,

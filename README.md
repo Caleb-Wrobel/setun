@@ -58,7 +58,13 @@ was, and you can switch between them.
 sbt web/site    # builds the finished page into target/site
 ```
 
-Open `target/site/index.html` directly; it needs no server. `sbt ~web/site`
+The page is built twice from the same sources: as WebAssembly, which runs the
+emulator about 1.5 times as fast, and as JavaScript. `index.html` starts the
+first where the browser supports it (Chrome 137, Firefox 134 or Safari 26) and
+the second everywhere else.
+
+Open `target/site/index.html` directly; it needs no server, though from disk it
+always runs as JavaScript. `sbt ~web/site`
 rebuilds on every change. To try it on another device on the same network, run
 `python3 -m http.server -d target/site` and open port 8000 on your
 computer's address.
@@ -69,7 +75,7 @@ request to its own preview link.
 ## Quick start
 
 ```bash
-sbt test   # JVM and Scala.js; the latter needs Node
+sbt test   # JVM, JavaScript and WebAssembly; the latter two need Node 22 or newer
 ```
 
 ```scala

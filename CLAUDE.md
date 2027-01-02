@@ -10,12 +10,16 @@ names here.
 ## Build & test
 
 - `sbt compile` — build everything
-- `sbt test` — run all tests (munit), on the JVM and on Scala.js (needs Node)
+- `sbt test` — run all tests (munit), on the JVM, as JavaScript and as WebAssembly
+  (needs Node 22 or newer)
 - `sbt "core/testOnly setun.core.*"` — core tests only
 - `sbt web/site` — build the web page into `target/site` (open its
   `index.html` directly; no server needed)
 - `core`/`machine` are the JVM projects, `coreJS`/`machineJS` the Scala.js
   ones, built from the same sources: keep main code free of JVM-only APIs.
+- `webWasm` links the page to WebAssembly and runs every module's tests that
+  way. `@JSExport` does nothing there, so don't rely on it. `index.html`
+  chooses between the two builds and falls back to JavaScript (`main.js`).
 
 ## Layout
 
