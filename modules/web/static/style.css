@@ -266,6 +266,7 @@ summary { cursor: pointer; padding: 0.25rem 0; }
 @media (pointer: coarse) {
   .editor .lines, .editor textarea { font-size: 1rem; } /* below 16px, iOS zooms in on focus */
 }
+.editor .notice { margin-top: 0.5rem; }
 .editor .note { min-height: 1.5rem; margin-top: 0.25rem; color: var(--muted); }
 a { color: var(--program); }
 

@@ -109,4 +109,14 @@ object Sample:
       |""".stripMargin,
   )
 
+  /** A program that came with a link. Every one has an id of its own, so that
+    * changes to one don't end up in the next.
+    */
+  def shared(source: String): Sample = Sample(
+    s"shared-${source.hashCode.toHexString}",
+    "Shared program",
+    "This program came with the link you opened. Your own programs are still in the list.",
+    source,
+  )
+
   val all: List[Sample] = List(arithmetic, loop, systemCall, echo, own)

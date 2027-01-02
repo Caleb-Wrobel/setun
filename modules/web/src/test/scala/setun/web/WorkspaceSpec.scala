@@ -43,3 +43,40 @@ class WorkspaceSpec extends munit.FunSuite:
     val bad = Workspace.open("loop", Map("loop" -> "FOO"))
     assertEquals((bad.text, bad.errors.length, bad.session.source), ("FOO", 1, Sample.loop.source))
     assertEquals(shown(Workspace.open("gone", Map.empty)), shown(fresh))
+
+  test("a program from a link gets its own place and leaves the others alone"):
+    val mine = fresh.choose("own").edit("push 1").assemble
+    val w = mine.receive("push 2")
+    assertEquals((w.text, w.session.source, w.isEdited(w.sample)), ("push 2", "push 2", false))
+    assertEquals(w.programs, Sample.all :+ w.sample)
+    assertEquals(w.choose("own").text, "push 1")
+    assertEquals(w.edit("push 3").assemble.restore.text, "push 2")
+    assertEquals(shown(w.choose("own").choose(w.sample.id)), shown(w))
+
+  test("a link to a program that is already here opens that one"):
+    assertEquals(shown(fresh.receive(Sample.loop.source)), shown(fresh.choose("loop")))
+    val mine = fresh.choose("own").edit("push 1").assemble
+    assertEquals(shown(mine.choose("loop").receive("push 1")), shown(mine))
+    // but not one whose text was changed since
+    val changed = fresh.choose("loop").edit("push 1").assemble
+    val w = changed.receive(Sample.loop.source)
+    assertEquals((w.text, w.choose("loop").text), (Sample.loop.source, "push 1"))
+
+  test("changes to a shared program are there again on the next visit"):
+    val w = fresh.receive("push 2").edit("push 3").assemble
+    val reopened = Workspace.open(w.sample.id, w.drafts, w.shared)
+    assertEquals(shown(reopened), shown(w))
+    assertEquals(shown(fresh.receive("push 2", Some("push 3"))), shown(w))
+    // the next link doesn't get them
+    assertEquals(w.receive("push 4").text, "push 4")
+
+  test("a shared program with mistakes shows them, and the machine keeps what it has"):
+    val w = fresh.receive("FOO")
+    assertEquals((w.text, w.errors.map(_.line), w.session.source), ("FOO", List(1), fresh.session.source))
+    assert(!w.isCurrent)
+    assertEquals(w.edit("push 1").assemble.session.source, "push 1")
+
+  test("a notice goes away when the program changes"):
+    val told = fresh.copy(notice = Some(Notice.LinkCopied))
+    for w <- List(told.edit("push 1"), told.choose("loop"), told.receive("push 1"), told.restore) do
+      assertEquals(w.notice, None)
