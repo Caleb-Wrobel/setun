@@ -86,7 +86,7 @@ object Sample:
       |  W=S          ; keep a copy of it
       |  LG2          ; write it
       |  push [copy]  ; the symbol's code
-      |  push 361     ; a full stop is -361
+      |  push 361     ; full stop is -361
       |  S+T
       |  jump end if zero
       |  YFT
