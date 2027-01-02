@@ -8,12 +8,14 @@ import setun.machine.asm.SourceError
   * @param drafts   the text of every sample that was changed, by sample id
   * @param errors   mistakes in the text, shown from a failed attempt to
   *                 assemble it until they are fixed
+  * @param speed    how fast runs play, whichever program it is
   */
 final case class Workspace(
     sample: Sample,
     drafts: Map[String, String],
     session: Session,
     errors: List[SourceError],
+    speed: Speed = Speed.Normal,
 ):
   def text: String = textOf(sample)
   def isEdited(s: Sample): Boolean = drafts.contains(s.id)

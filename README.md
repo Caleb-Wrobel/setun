@@ -39,6 +39,9 @@ emulator in the browser. Pick a sample program, change it or write your own
 ([syntax](docs/assembly.md)), and step it forward and back; the page shows the registers, the operand stack and memory, and marks
 what each step changed. The ← and → keys step, R resets, E runs to the end.
 
+The run also plays by itself, forward (P) or backward (B), at 1 to 1000 steps
+a second, and the timeline goes straight to any step that has already run.
+
 At any step you can change a stack word, a register or a memory cell. The
 change starts a branch with its own future; the run it came from stays as it
 was, and you can switch between them.

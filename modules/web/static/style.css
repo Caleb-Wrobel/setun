@@ -81,6 +81,14 @@ button:disabled { opacity: 0.45; }
 button.primary { background: var(--program); border-color: var(--program); color: var(--on-program); font-weight: 600; }
 :focus-visible { outline: 2px solid var(--program); outline-offset: 2px; }
 
+.timeline { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.75rem 1.5rem; }
+.timeline .buttons { flex: none; }
+.timeline .pick { margin-left: 0.5rem; }
+.timeline .play { min-width: 7rem; } /* the same for every name, so nothing moves */
+.timeline input { flex: 1; min-width: 8rem; height: 2.5rem; margin: 0; accent-color: var(--change); }
+.timeline input:not(:disabled) { cursor: pointer; }
+.timeline .length { flex: none; min-width: 7rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+
 /* two lines are reserved, so the page below doesn't jump between steps */
 .status { display: flex; align-items: baseline; gap: 1rem; min-height: 3rem; }
 .status strong { flex: none; min-width: 4.5rem; font-variant-numeric: tabular-nums; }
@@ -318,4 +326,7 @@ a { color: inherit; }
   .panels, .controls { grid-template-columns: minmax(0, 1fr); }
   .program, .state { overflow-x: auto; }
   .status { min-height: 3rem; }
+  .timeline { flex-wrap: wrap; }
+  .timeline .buttons { flex: 1 1 100%; }
+  .timeline .pick { margin-left: 0; }
 }

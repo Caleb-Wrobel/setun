@@ -13,7 +13,8 @@ object Main:
     val now = session.signal
     mainTag(
       windowEvents(_.onKeyDown) --> (e => Controls.onKey(e, session)),
-      workspace.signal.changes --> Drafts.save,
+      // only when a text changes: a run that plays changes the workspace many times a second
+      workspace.signal.distinctBy(w => (w.sample, w.drafts)).changes --> Drafts.save,
       headerTag(
         h1("Setun-70"),
         p("A balanced ternary computer from 1970, emulated in your browser."),

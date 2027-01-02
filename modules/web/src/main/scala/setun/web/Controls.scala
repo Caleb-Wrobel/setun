@@ -40,11 +40,13 @@ object Controls:
       ),
       div(
         cls := "status",
-        aria.live := "polite",
+        // a run that plays would never stop talking
+        aria.live <-- now.map(s => if s.playing.isEmpty then "polite" else "off"),
         strong(child.text <-- now.map(s => s"Step ${s.history.position}")),
         child <-- now.map(next),
         child.maybe <-- now.map(madeBy),
       ),
+      Timeline(workspace, session),
     )
 
   /** Says so when the current entry is a change made by hand, not a step. */
@@ -77,6 +79,8 @@ object Controls:
         case "ArrowLeft"  => Some(_.back)
         case "r" | "R"    => Some(_.reset)
         case "e" | "E"    => Some(_.toEnd())
+        case "p" | "P"    => Some(_.toggle(Direction.Forward))
+        case "b" | "B"    => Some(_.toggle(Direction.Backward))
         case _            => None
       go.foreach: f =>
         e.preventDefault()
