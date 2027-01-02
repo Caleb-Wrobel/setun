@@ -36,7 +36,7 @@ object EditForm:
         yield Edit.SetMemory(page.toInt, address.toInt, value)
 
   /** A whole number between −limit and limit, with either kind of minus. */
-  private def number(name: String, text: String, limit: Long): Either[String, Long] =
+  private[web] def number(name: String, text: String, limit: Long): Either[String, Long] =
     text.trim.replace('−', '-').toLongOption
       .filter(n => n >= -limit && n <= limit)
       .toRight(s"$name must be a whole number from ${Show.decimal(-limit)} to ${Show.decimal(limit)}.")

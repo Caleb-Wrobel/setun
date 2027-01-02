@@ -71,6 +71,10 @@ names here.
   card, takes its words from `Show.meaning`. Samples are assembly text in `Sample.scala`; the machine has no halt
   instruction, so `TextProgram.end` says where a program is finished.
   CI deploys `target/site` to Vercel (`.github/workflows/ci.yml`).
+  `Playground` (pure) is a number taken apart; `NumberCard` shows it next to a
+  clicked value (`Parts.value` makes one clickable), and `Converter` on a scale.
+- `modules/web-converter` — no sources: links `setun.web.Converter` by itself,
+  for `converter.html`, which blog posts show in a frame (`docs/converter.md`).
 - `docs/setun-70/` — reference material on the Setun-70 architecture.
   Consult these before making architectural decisions about the emulator.
 

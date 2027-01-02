@@ -60,7 +60,8 @@ lazy val machine = (projectMatrix in file("modules/machine"))
 
 // The browser page (Laminar), Scala.js only. `web/site` assembles the
 // finished static site — the optimised page as JavaScript (main.js) and as
-// WebAssembly (wasm/), plus modules/web/static — in target/site, which is
+// WebAssembly (wasm/), the converter for blog posts (converter.js), plus
+// modules/web/static — in target/site, which is
 // exactly what gets published. index.html picks one of the two.
 val site = taskKey[File]("Build the static site into target/site")
 
@@ -73,6 +74,7 @@ lazy val web = (project in file("modules/web"))
     publish / skip := true,
     libraryDependencies += "com.raquo" %% "laminar" % "17.2.1",
     scalaJSUseMainModuleInitializer := true,
+    Compile / mainClass := Some("setun.web.Main"),
     // uncached: writes outside the task's tracked outputs
     site := Def.uncached {
       val report = (Compile / fullLinkJS).value.data
@@ -87,6 +89,10 @@ lazy val web = (project in file("modules/web"))
       // the module, its loader and the .wasm file, which belong together
       (wasmDir * ("*.js" || "*.wasm")).get().foreach: f =>
         IO.copyFile(f, out / "wasm" / f.getName)
+      val converter = (LocalProject("webConverter") / Compile / fullLinkJS).value.data
+      val converterDir = (LocalProject("webConverter") / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value
+      converter.publicModules.foreach: m =>
+        IO.copyFile(converterDir / m.moduleFileName, out / "converter.js")
       streams.value.log.info(s"site -> $out")
       out
     },
@@ -113,11 +119,24 @@ lazy val webWasm = (project in file("modules/web-wasm"))
       .map(m => (ThisBuild / baseDirectory).value / "modules" / m / "src" / "test" / "scala"),
   )
 
+// The converter for blog posts (converter.html), linked by itself: it uses a
+// few of the page's sources, and a reader shouldn't have to load the rest.
+lazy val webConverter = (project in file("modules/web-converter"))
+  .enablePlugins(ScalaJSPlugin)
+  .dependsOn(web)
+  .settings(commonSettings)
+  .settings(
+    name := "setun-web-converter",
+    publish / skip := true,
+    scalaJSUseMainModuleInitializer := true,
+    Compile / mainClass := Some("setun.web.Converter"),
+  )
+
 lazy val coverageReport =
   taskKey[Unit]("Aggregate -coverage-out data into a Cobertura XML report")
 
 lazy val root = (project in file("."))
-  .aggregate((core.projectRefs ++ machine.projectRefs ++ Seq[ProjectReference](web, webWasm))*)
+  .aggregate((core.projectRefs ++ machine.projectRefs ++ Seq[ProjectReference](web, webWasm, webConverter))*)
   .settings(
     name := "setun",
     publish / skip := true,
