@@ -15,6 +15,22 @@
   <body>
     <div id="app"></div>
     <noscript>This page runs the emulator in your browser and needs JavaScript.</noscript>
-    <script src="main.js"></script>
+    <!-- The page is built twice. WebAssembly runs the emulator faster, but needs a recent
+         browser and a server; JavaScript runs anywhere, also when opened from disk. -->
+    <script>
+      {
+        const add = (tag, attributes) =>
+          document.head.append(Object.assign(document.createElement(tag), attributes))
+        const javaScript = () => add("script", { src: "main.js" })
+        if (location.protocol != "file:" && window.WebAssembly && WebAssembly.JSTag) {
+          // ask for the large file now, not only once the module that loads it has arrived
+          add("link", { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: "wasm/main.wasm" })
+          import("./wasm/main.js").catch(error => {
+            console.warn("WebAssembly failed to start, so the page uses JavaScript.", error)
+            javaScript()
+          })
+        } else javaScript()
+      }
+    </script>
   </body>
 </html>

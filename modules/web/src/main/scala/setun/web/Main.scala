@@ -5,7 +5,8 @@ import org.scalajs.dom
 
 object Main:
   def main(args: Array[String]): Unit =
-    renderOnDomContentLoaded(dom.document.getElementById("app"), page())
+    // not renderOnDomContentLoaded: index.html adds the code to a page that may be complete by now
+    render(dom.document.getElementById("app"), page())
 
   def page(): HtmlElement =
     val workspace = Var(Drafts.load())
